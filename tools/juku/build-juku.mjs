@@ -8,7 +8,8 @@
      ②サーバーが要る画面（請求・給与・保護者向け・API）を外す
        （体験版はサーバーの無い静的なページなので、そのままでは書き出せない）
      ③overlay/ の中身を上書きする。中身は「Supabaseにつなぐ1ファイル」の差し替えと、
-       ブラウザの中で動く偽データベース一式
+       ブラウザの中で動く偽データベース一式。塾のアイコン（src/app の icon.png・
+       apple-icon.png・favicon.ico）も、架空校「そら塾」のマーク（public/demo/logo.svg と同じ絵）に差し替える
      ④next build（output:'export'）で静的なページに書き出す
      ⑤書き出したものを juku/app/ へ置く
 
