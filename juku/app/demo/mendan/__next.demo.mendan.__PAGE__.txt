@@ -1,0 +1,44 @@
+1:"$Sreact.fragment"
+2:I[51507,[],""]
+3:"static/chunks/app/error-dc42958714e1976b.js"
+4:I[85171,["8039","$3"],"default"]
+5:I[78703,[],""]
+e:"static/chunks/8330-65955dc6fad5542c.js"
+f:"static/chunks/4315-71bbf4334d4250b7.js"
+10:"static/chunks/2048-080ed07736bbbe13.js"
+11:"static/chunks/178-394aa39d01314ca1.js"
+12:"static/chunks/app/demo/mendan/page-e94242ffb1dce540.js"
+13:I[8806,["8330","$e","4315","$f","2048","$10","178","$11","2642","$12"],"TrialHeading"]
+14:I[8806,["8330","$e","4315","$f","2048","$10","178","$11","2642","$12"],"TrialLineButton"]
+15:I[48330,["8330","$e","4315","$f","2048","$10","178","$11","2642","$12"],""]
+16:I[98413,[],"OutletBoundary"]
+17:"$Sreact.suspense"
+1a:"ViewportBoundary"
+1b:I[98413,[],"$1a"]
+1c:"MetadataBoundary"
+1d:I[98413,[],"$1c"]
+1e:I[74095,[],"IconMark"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/50d5d39bca48e403.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/9db6f85f643f66b8.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/5b45148898f30c94.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/5b8da50b486c3e86.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/0d03ce406ebcf9ff.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/fcb88f8b2d042479.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/9ec6e5d4fce1e6e0.css","style"]
+7:X
+c:X
+c:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"relative min-h-svh max-w-[480px] sm:max-w-[640px] mx-auto px-5 sm:px-8 py-10 sm:py-14 flex flex-col gap-8","children":[["$","div",null,{"className":"flex flex-col gap-6 text-center my-auto","children":[["$","$L13",null,{"kind":"mendan"}],["$","p",null,{"className":"text-[calc(14.5px*var(--hs))] leading-[1.85] text-left sm:text-center","children":"現在は満席のため、体験と面談の受付を一時停止しております。学習相談・空き枠待ちは公式LINEから"}],["$","$L14",null,{"label":"学習相談・空き枠待ちをLINEで申し込む"}]]}],["$","$L15",null,{"href":"/demo","className":"self-center inline-flex items-center min-h-[44px] text-[calc(13px*var(--hs))] text-ink-sub underline decoration-1 underline-offset-2 hover:text-brand","children":"そら塾のホームページへ"}]]}],null,["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":"$@19","v":null,"s":"$7"}}]]
+a:[["children",{"s":"mendan","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@b","v":"$c","s":"$7"},"c":"$Qd"}]]
+8:[["children",{"s":"demo","h":96,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/crowdworks-portfolio/juku/app/_next/static/css/0d03ce406ebcf9ff.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/crowdworks-portfolio/juku/app/_next/static/css/fcb88f8b2d042479.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/crowdworks-portfolio/juku/app/_next/static/css/9ec6e5d4fce1e6e0.css","precedence":"next"}]],["$","div",null,{"className":"__variable_6fea16 __variable_0be238 hare-ground hare-shu","children":["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/crowdworks-portfolio/juku/app/_next/static/css/50d5d39bca48e403.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/crowdworks-portfolio/juku/app/_next/static/css/9db6f85f643f66b8.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/crowdworks-portfolio/juku/app/_next/static/css/5b45148898f30c94.css","precedence":"next"}],["$","link","3",{"rel":"stylesheet","href":"/crowdworks-portfolio/juku/app/_next/static/css/5b8da50b486c3e86.css","precedence":"next"}]],["$","html",null,{"lang":"ja","children":["$","body",null,{"className":"__variable_1e7a3f __variable_7deebc __variable_ec0d1f","style":{"background":"#f0f8ff"},"children":["$","$L2",null,{"parallelRouterKey":"children","error":"$4","errorStyles":[],"errorScripts":null,"template":["$","$L5",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@6","v":null,"s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"そら塾 入塾前面談のご予約"}],["$","meta","1",{"name":"description","content":"そら塾 入塾前面談のご予約"}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"canonical","href":"https://example.com/demo/mendan/"}],["$","meta","4",{"property":"og:title","content":"そら塾｜みなと市みどり区の学習塾｜小5〜中3・完全定額制"}],["$","meta","5",{"property":"og:description","content":"みなと市みどり区・パン工房ひだまり2階の学習塾「そら塾」。小5〜中3の5教科に対応。長期講習費・教材費などの追加費用がない完全定額制で、みなと市習い事・塾代助成クーポンも利用できます。やることを自分で決め、やり切る力を育てます。現在満席のため、学習相談・空き枠待ちを公式LINEで受付中です。"}],["$","meta","6",{"property":"og:url","content":"https://example.com/demo/"}],["$","meta","7",{"property":"og:site_name","content":"そら塾 パン工房ひだまり本校"}],["$","meta","8",{"property":"og:locale","content":"ja_JP"}],["$","meta","9",{"property":"og:image","content":"https://example.com/demo/og.png"}],["$","meta","10",{"property":"og:image:width","content":"1200"}],["$","meta","11",{"property":"og:image:height","content":"630"}],["$","meta","12",{"property":"og:image:alt","content":"そら塾 パン工房ひだまり本校"}],["$","meta","13",{"property":"og:type","content":"website"}],["$","meta","14",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","15",{"name":"twitter:title","content":"そら塾｜みなと市みどり区の学習塾｜小5〜中3・完全定額制"}],["$","meta","16",{"name":"twitter:description","content":"みなと市みどり区・パン工房ひだまり2階の学習塾「そら塾」。小5〜中3の5教科に対応。長期講習費・教材費などの追加費用がない完全定額制で、みなと市習い事・塾代助成クーポンも利用できます。やることを自分で決め、やり切る力を育てます。現在満席のため、学習相談・空き枠待ちを公式LINEで受付中です。"}],["$","meta","17",{"name":"twitter:image","content":"https://example.com/demo/og.png"}],["$","link","18",{"rel":"icon","href":"/crowdworks-portfolio/juku/app/favicon.ico?3d15d466327411c6","type":"image/x-icon","sizes":"16x16"}],["$","link","19",{"rel":"icon","href":"/crowdworks-portfolio/juku/app/icon.png?2a45dc2a8f518abc","type":"image/png","sizes":"144x144"}],["$","link","20",{"rel":"apple-touch-icon","href":"/crowdworks-portfolio/juku/app/apple-icon.png?2a45dc2a8f518abc","type":"image/png","sizes":"144x144"}],["$","$L1e","21",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1f","v":null,"s":"$7"}},"a":"$@20","u":"$@21","b":"xGT59Wv7hc0ouTwdDTwLV"}
+18:null
+7:300
+21:true
+7:C
+20:0
+b:"$undefined"
+9:"$undefined"
+6:"$undefined"
+1f:"$undefined"
+19:"$undefined"

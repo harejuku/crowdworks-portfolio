@@ -1,0 +1,1 @@
+(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[3933],{23739:(e,s,n)=>{Promise.resolve().then(n.bind(n,45773))},45773:(e,s,n)=>{"use strict";n.r(s),n.d(s,{default:()=>t});var u=n(75929),r=n(71799);function t(){return(0,u.jsx)(r.i,{subject:"kanken"})}}},e=>{e.O(0,[4315,189,538,7215,5683,9092,3008,1799,829,8502,7358],()=>e(e.s=23739)),_N_E=e.O()}]);

@@ -59,6 +59,9 @@ const DROP = [
                                       // サーバーで組み立てる（force-dynamic）ので静的に書き出せない
   'src/app/admin/booking/week',       // 授業枠の週の表（2026-10 に追加）。同上・サーバーで組み立てる。
                                       // 予約管理から入口があるので、overlay に「何の画面か」だけの1枚を置く
+  'src/app/admin/listening',          // リスニング音声の管理（2026-11 に追加）。サーバーで組み立てる（force-dynamic）
+  'src/app/notes/[unit]',             // ノートの本の単元ページ（2026-11 に追加）。URL の単元名が毎回変わる
+                                      // 画面で、静的に書き出せない（本棚 /notes と部品 _components は残す）
   'src/app/robots.ts',
   'src/app/sitemap.ts',
   // このほかに外すもの（実在の塾の公開サイトと、その写真フォルダ）は
@@ -110,6 +113,12 @@ readdirSync(join(REPO, 'node_modules')).forEach((name) => {
 
 console.log('② サーバーが要る画面と、実在の塾の素材を外す…');
 DROP.forEach((p) => rmSync(join(WORK, p), { recursive: true, force: true }));
+/* 外した画面のうち、ほかの画面が部品として読む「_」始まりのフォルダ（Next では URL にならない）は戻す。
+   2026-12-05：生徒の画面のテスト結果（quiz/tests）が保護者向けの部品を読むようになり、無いとビルドが落ちた */
+const KEEP_PARTS = ['src/app/parent/[token]/_components'];
+KEEP_PARTS.forEach((p) => {
+  if (existsSync(join(REPO, p))) cpSync(join(REPO, p), join(WORK, p), { recursive: true });
+});
 // google◯◯.html（検索エンジンの所有権確認）は名前が変わりうるので、名前で拾って消す
 readdirSync(join(WORK, 'public'))
   .filter((f) => /^google[0-9a-f]+\.html$/.test(f))
@@ -130,6 +139,16 @@ if (existsSync(join(WORK, 'src/app', HP_ROUTE))) {
 
 console.log('③ 偽データベースを上書き…');
 cpSync(join(HERE, 'overlay'), WORK, { recursive: true });
+
+/* ③-0 スマホ幅（375px）の崩れを、体験版にだけ効く CSS で直す（2026-12-05）。
+   本番の画面は塾生・先生が毎日使っているので変えず、tools/juku/mobile.css を
+   書き出し用の globals.css の末尾に足す。中身は 640px 以下だけに効く（PC 幅は変わらない）。 */
+const GLOBALS = join(WORK, 'src/app/globals.css');
+if (!existsSync(GLOBALS)) {
+  console.error('× src/app/globals.css がありません（スマホ幅の直しを入れられないので止めます）。');
+  process.exit(1);
+}
+writeFileSync(GLOBALS, readFileSync(GLOBALS, 'utf8') + '\n' + readFileSync(join(HERE, 'mobile.css'), 'utf8'));
 
 /* ③-1 管理画面の帯（ナビ）から、外した画面への行き先を抜く。
    2026-09-21 に本番のナビが AdminNav（overlay に体験版用の写しがある）から
@@ -165,7 +184,22 @@ const SCOPES = [...WS_SCOPES];
 function scrub(dir) {
   readdirSync(dir).forEach((f) => {
     const full = join(dir, f);
-    if (statSync(full).isDirectory()) { scrub(full); return; }
+    if (statSync(full).isDirectory()) {
+      scrub(full);
+      // フォルダ名も同じ表で置き換える（2026-12-05）。中身の import（'@/src/utils/◯◯/…'）は
+      // 上の置き換えで変わるのに、フォルダ名がそのままだと解決できずビルドが落ちる
+      let renamed = f;
+      ANON.forEach(([from, to]) => { renamed = renamed.split(from).join(to); });
+      if (renamed !== f) {
+        const dest = join(dir, renamed);
+        if (existsSync(dest)) {
+          console.error(`× フォルダ名の置き換え先が既にあります: ${dest.replace(WORK, '')}`);
+          process.exit(1);
+        }
+        renameSync(full, dest);
+      }
+      return;
+    }
     if (!/\.(ts|tsx|js|jsx|mjs|css|json|md)$/.test(f)) return;
     const before = readFileSync(full, 'utf8');
     let after = before;
@@ -228,7 +262,9 @@ export default nextConfig;
 `);
 
 console.log('④ 静的なページに書き出し…');
-execSync('npx next build', {
+// --webpack：本番が Next 16 に上がり既定が Turbopack になった（2026-12-05）。Turbopack は
+// ①で symlink にした node_modules の外を読めず「next/package.json が無い」で止まるので、webpack で書き出す
+execSync('npx next build --webpack', {
   cwd: WORK,
   stdio: 'inherit',
   env: {

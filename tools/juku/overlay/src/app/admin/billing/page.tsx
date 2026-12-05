@@ -79,15 +79,15 @@ export default function BillingDashboard() {
 
   return (
     <SchoolGuard>
-    <div className="p-8 max-w-7xl mx-auto font-sans">
+    <div className="p-4 sm:p-8 max-w-7xl mx-auto font-sans">
       <AdminHeader className="mb-6" />
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">請求管理ダッシュボード</h1>
+      <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold text-gray-800 whitespace-nowrap">請求管理ダッシュボード</h1>
 
         <div className="flex gap-4 items-center bg-white p-2 rounded-lg shadow-sm border border-gray-200">
-          <button onClick={() => setTargetMonth(prevMonth)} className="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded font-bold text-gray-600 text-sm">←先月</button>
-          <span className="font-black text-lg text-teal-700">{targetMonth}</span>
-          <button onClick={() => setTargetMonth(nextMonth)} className="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded font-bold text-gray-600 text-sm">次月→</button>
+          <button onClick={() => setTargetMonth(prevMonth)} className="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded font-bold text-gray-600 text-sm whitespace-nowrap">←先月</button>
+          <span className="font-black text-lg text-teal-700 whitespace-nowrap">{targetMonth}</span>
+          <button onClick={() => setTargetMonth(nextMonth)} className="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded font-bold text-gray-600 text-sm whitespace-nowrap">次月→</button>
         </div>
       </div>
 

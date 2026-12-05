@@ -1,0 +1,32 @@
+
+/* ------------------------------------------------------------------
+   体験版だけのスマホ幅の直し（tools/juku/build-juku.mjs が globals.css の末尾に足す）。
+   本番のコードには入らない。幅 640px 以下だけに効き、PC 幅の見た目は変えない。
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  /* 管理画面の上の帯：校名・ログアウトを 1 段目、画面の切り替え（コース・予約…）を 2 段目に。
+     1 段に詰めると、切り替えの欄が 50px ほどに縮み「コース」がログアウトの陰に隠れる */
+  header:has(> nav[aria-label="画面"]) {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  header:has(> nav[aria-label="画面"]) > button:first-of-type { margin-left: auto; }
+  header > nav[aria-label="画面"] { order: 3; flex: 1 1 100%; }
+
+  /* 節の見出しの行（「予約一覧」＋件数＋右端の操作）：見出しは折らず、行のほうを折り返す。
+     詰めると見出しが 1 字幅に縮み、1 字ずつ縦に並ぶ */
+  section > div.flex.items-center.gap-2:first-child:has(> h2) { flex-wrap: wrap; }
+  section > div.flex.items-center.gap-2:first-child > h2 { white-space: nowrap; flex-shrink: 0; }
+
+  /* 切り替えボタンの箱（仕分け・文字入力・計算 など）：はみ出さずに折り返す */
+  div.inline-flex.items-center.gap-1.p-1.bg-gray-100.rounded-xl { flex-wrap: wrap; max-width: 100%; }
+
+  /* 日付の欄が 2 つ並ぶ所（分析期間）：375 幅では 2 つ並ばない（欄を縮めると日付の字が欠ける）ので、
+     「〜」のあとで折り返して 2 段にする */
+  div.flex-col:has(> div.flex-row > input[type="date"]) { min-width: 0; max-width: 100%; }
+  .flex-row:has(> input[type="date"]) { flex-wrap: wrap; row-gap: 8px; }
+  .flex-row > input[type="date"] { flex: 0 0 auto; max-width: 100%; }
+}
