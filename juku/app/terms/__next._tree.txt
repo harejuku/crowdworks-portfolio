@@ -2,7 +2,7 @@
 :HL["/crowdworks-portfolio/juku/app/_next/static/css/50d5d39bca48e403.css","style"]
 :HL["/crowdworks-portfolio/juku/app/_next/static/css/9db6f85f643f66b8.css","style"]
 :HL["/crowdworks-portfolio/juku/app/_next/static/css/5b45148898f30c94.css","style"]
-:HL["/crowdworks-portfolio/juku/app/_next/static/css/5b8da50b486c3e86.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/9f4979e3f54c1729.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"terms","h":96,"c":"$Q2"}]]
-0:{"b":"xGT59Wv7hc0ouTwdDTwLV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"wzXPz2XEhEHQDLHF-EpT1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

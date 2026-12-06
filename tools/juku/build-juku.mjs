@@ -148,7 +148,9 @@ if (!existsSync(GLOBALS)) {
   console.error('× src/app/globals.css がありません（スマホ幅の直しを入れられないので止めます）。');
   process.exit(1);
 }
-writeFileSync(GLOBALS, readFileSync(GLOBALS, 'utf8') + '\n' + readFileSync(join(HERE, 'mobile.css'), 'utf8'));
+/* 2026-12-06：hide-links.css も同じ所に足す＝生徒の画面の素の <a> のうち、basePath が付かず 404 になる入口を隠す */
+writeFileSync(GLOBALS, readFileSync(GLOBALS, 'utf8') + '\n' + readFileSync(join(HERE, 'mobile.css'), 'utf8')
+  + '\n' + readFileSync(join(HERE, 'hide-links.css'), 'utf8'));
 
 /* ③-1 管理画面の帯（ナビ）から、外した画面への行き先を抜く。
    2026-09-21 に本番のナビが AdminNav（overlay に体験版用の写しがある）から

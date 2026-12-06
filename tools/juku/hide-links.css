@@ -1,0 +1,17 @@
+
+/* ------------------------------------------------------------------
+   体験版だけで隠す入口（tools/juku/build-juku.mjs が globals.css の末尾に足す・2026-12-06）。
+   本番のコードには入らない。幅を問わず効く。
+
+   生徒の画面（/quiz）のこの3つは next/link ではなく素の <a href="/…"> なので、
+   書き出し先の basePath（/crowdworks-portfolio/juku/app）が付かず、押すとサイトの直下へ飛んで 404 になる。
+   本番のコードを変えずに済むよう、体験版では入口ごと隠す。
+     ・テストで落とした所から探す（/quiz/test-finder）
+     ・リスニングの音声（/quiz/listening）
+     ・ノートの本の本棚（/notes。データがある時だけ出る）
+   ------------------------------------------------------------------ */
+a[href^="/quiz/test-finder"],
+a[href^="/quiz/listening"],
+a[href="/notes"],
+a[href^="/notes?"],
+a[href^="/notes/"] { display: none !important; }
