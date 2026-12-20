@@ -538,6 +538,40 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
     </div>
 
     <div class="card">
+      <span class="tag">見本（架空のデータ）・教室向け</span>
+      <h3>習い事教室｜月謝・出欠・発表会の映像が、1つの画面にまとまる</h3>
+      <div class="ba">
+        <div class="before"><span class="m">前</span><span>月謝の入金・毎週の出欠・発表会の映像が、それぞれ別の場所にある</span></div>
+        <div class="after"><span class="m">後</span><span>「月謝」「出欠」「発表会」を1つの画面で切り替えて見る</span></div>
+      </div>
+      <p class="fact">
+        音楽教室を例にした見本です。<b>教室・生徒の名前はすべて架空</b>です。
+        出欠は押すと変わり、発表会の映像は公演ごとにまとまります。
+        見本の日付は開いた日に合わせて動くので、いつ開いても今月の月謝として見られます。
+      </p>
+      <div class="try">
+        <a href="https://kyoshitsu-mihon.pages.dev" target="_blank" rel="noopener">触ってみる</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">見本（架空のデータ）・サロン向け</span>
+      <h3>ネイルサロン｜作品を見て、そのまま予約できる</h3>
+      <div class="ba">
+        <div class="before"><span class="m">前</span><span>好みのデザインは SNS の投稿をさかのぼって探し、予約はメッセージで名前や希望日時を書いて送る。空き枠はお客さんから見えない</span></div>
+        <div class="after"><span class="m">後</span><span>作品を時間・色・テイスト・長さで絞り込み、「このデザインで予約する」から料金の目安と空いている時刻が出る</span></div>
+      </div>
+      <p class="fact">
+        ネイルサロン向けの予約とギャラリーの見本です。<b>予約とお客さまのデータは架空</b>です。
+        新規は申込みのあと店主が承認し、2回目からは専用のリンクで「前回と同じ内容」を選ぶだけで予約できます。会員登録やパスワードはありません。
+        店主の画面では、承認・案内の文面づくり・空き枠のお知らせ文・顧客台帳・月ごとの売上を、スマホから扱います。
+      </p>
+      <div class="try">
+        <a href="https://nail-mihon.pages.dev" target="_blank" rel="noopener">触ってみる</a>
+      </div>
+    </div>
+
+    <div class="card">
       <span class="tag mine">自社・公開中</span>
       <h3>韓国語の練習アプリ｜文字の読み方から、4択で少しずつ</h3>
       <div class="ba">
@@ -655,6 +689,23 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
       </div>
     </div>
 
+    <div class="card wide">
+      <span class="tag">受託・教室と演奏家向け</span>
+      <h3>発表会・演奏会の映像｜見せたい相手にだけ、リンク1本で届く</h3>
+      <div class="ba">
+        <div class="before"><span class="m">前</span><span>発表会の映像を DVD にして配る。全編に、ほかのご家庭の子どもも映っている</span></div>
+        <div class="after"><span class="m">後</span><span>曲ごとに区切って書庫に置き、出演者ごとのリンクから、その人の曲だけを見られる</span></div>
+      </div>
+      <div class="fact">
+        <ul>
+          <li>見せ方はリンク1本で<b>4種類</b>（持ち主／全部見せる／選んだ曲だけ／作品ページ）。ログインの操作はありません。</li>
+          <li>限られたリンクは、<b>切り出した1曲のファイルしか返しません</b>。時刻で隠すだけでは、早送りや通信の中身から全編が見えてしまうためです。</li>
+          <li>ほかのご家庭の子どもが映る書庫では、全編を渡すリンクを仕組みの側で作れないようにしています。既定はすべて非公開（検索に出さない）で、変換のときに撮影場所などの情報を消します。</li>
+          <li>1つの仕組み（Cloudflare の Worker・D1・R2）で何軒分でも配り、書庫を足すのは台帳1枚です。上の「映像と音声の書庫」と同じ考え方を、教室向けにまとめ直しました。</li>
+        </ul>
+      </div>
+    </div>
+
     <div class="card wide visual">
       <span class="tag">自社・試作中</span>
       <h3>スポーツ指導の 3D 教材｜「どこの筋肉を使うか」が、3D の体に色で出る</h3>
@@ -690,6 +741,20 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
           </figure>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">家族のために・公開中</span>
+      <h3>年賀状｜住所録から裏面・宛名面まで、ブラウザ1つで作れる</h3>
+      <div class="ba">
+        <div class="before"><span class="m">前</span><span>住所録・裏面のデザイン・宛名の印刷を、別々のソフトや手書きで用意する</span></div>
+        <div class="after"><span class="m">後</span><span>住所録・裏面・宛名面・封筒・のし紙を1つの画面で作り、印刷・PDF・画像に書き出す</span></div>
+      </div>
+      <p class="fact">
+        住所録・差出人・デザインは、<b>使う人の端末の中だけ</b>に保存する作りです（住所録をサーバーに置きません）。
+        端末を替えるときは、控えのファイルで移します。
+        家族や知り合いに、リンクを渡して使ってもらう形です。
+      </p>
     </div>
 
     <div class="card">
