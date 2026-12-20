@@ -20,8 +20,14 @@
      （seiniku/ など）はそのまま動く。このページ自身は外部ファイルを持たない。
      ------------------------------------------------------------------ -->
 <base href="../">
-<link rel="icon" href="assets/favicon.svg">
+<!-- favicon は <base> に左右されないよう、公開先の絶対パスで書く -->
+<link rel="icon" href="/crowdworks-portfolio/assets/favicon.svg">
 <title>作れるようになったもの</title>
+<meta name="description" content="塾を続けながら、こんなものを作れるようになりました。塾を回すために自分で作っていた仕組みを、お店や家族のためにも作るようになりました。">
+<meta property="og:title" content="作れるようになったもの">
+<meta property="og:description" content="塾を続けながら、こんなものを作れるようになりました。塾を回すために自分で作っていた仕組みを、お店や家族のためにも作るようになりました。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <style>
 /* 取り込みが終わるまでの最小限。色は本体の style を取り込んで当てるので、
    ここには書かない（2か所で持つと本体を直したときに食い違うため）。 */
