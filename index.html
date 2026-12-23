@@ -63,280 +63,694 @@ var CASE_HOURS = {
 
 <style>
 /* ------------------------------------------------------------------
-   紙（かみ）＝背景、墨（すみ）＝文字、朱（しゅ）＝見出しの差し色、
-   藍（あい）＝操作できるものの目じるし。
-   下層の体験版・「開発の中身」と同じ配色にして、1つのサイトとして読めるようにしている。
+   2026-12-23 に組み直した。方針＝「色を持つのは実物の画面だけ」。
+   ページは紙（かみ）と墨（すみ）、画面を載せる面が台（だい）、
+   押せる所が藍（あい）。朱と緑は計算機の数字だけに使う。
+   見出しは assets/midashi.woff（使う字だけ。字を足したら tools/midashi-font.py）。
+   見出しの上の小ラベル・番号・囲みの角丸カード・丸い札は使わない。
+   shiriai/ はこの style と #narabi・#works・#policy をそのまま取り込む。
    ------------------------------------------------------------------ */
+@font-face{font-family:"Midashi";src:url("assets/midashi.woff") format("woff");font-weight:700;font-display:swap}
 :root{
-  --kami:#fbfaf7; --men:#ffffff; --men-2:#f4f2ed;
-  --sumi:#1f2328; --sumi-2:#59616a; --sumi-3:#8b9199;
-  --kei:#e6e1d6; --kei-2:#efebe3;
-  --shu:#b3352b; --shu-usu:#f8eeec;
+  --kami:#fcfcfb; --men:#ffffff; --dai:#e9eef2;
+  --sumi:#1b2026; --sumi-2:#4a535c; --sumi-3:#66707a;
+  --kei:#d9dee2;
   --ai:#1d4e79; --ai-usu:#eaf1f7;
-  --midori:#1f6b4d;
+  --shu:#b3352b; --midori:#1f6b4d;
 }
-
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
-  margin:0;background:var(--kami);color:var(--sumi);
-  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
-  font-size:15.5px;line-height:1.85;
+  margin:0;background:var(--kami);color:var(--sumi);overflow-x:clip;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic Medium","Noto Sans JP",system-ui,sans-serif;
+  font-size:16px;line-height:1.8;
 }
-p{margin:0}
-h1,h2,h3{margin:0;font-weight:700;line-height:1.45}
+p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.4;font-feature-settings:"palt";text-wrap:balance;word-break:auto-phrase}
+h1,h2,h3,h4,.num,.midashi{font-family:"Midashi","Hiragino Sans","Yu Gothic",sans-serif}
 a{color:inherit}
-.mincho{font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"Noto Serif JP",serif}
-:focus-visible{outline:2px solid var(--ai);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+img{max-width:100%}
+[hidden]{display:none !important}
+:focus-visible{outline:3px solid var(--ai);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 
-.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+/* ---------- 冒頭 ---------- */
+header{padding:22px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px 28px;flex-wrap:wrap;font-size:14px}
+.top .site{font-weight:700}
+.top nav{display:flex;gap:4px 24px}
+.top nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--sumi-2)}
+.top nav a:hover{color:var(--ai);text-decoration:underline;text-underline-offset:5px}
+header h1{margin-top:clamp(28px,6vw,72px);font-size:clamp(38px,8.2vw,92px);line-height:1.2;letter-spacing:.01em}
+header h1 .ku{white-space:nowrap}
+.hero-t{margin-top:clamp(20px,3vw,36px);display:grid;gap:20px 64px}
+@media (min-width:860px){.hero-t{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:end}}
+header .sub{color:var(--sumi-2);max-width:36em}
+header .sub b{color:var(--sumi)}
+.scope{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:14px;color:var(--sumi-2)}
+.lead-act{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
 
-/* ---------- 見出し ---------- */
-header{padding:56px 0 8px}
-header .eyebrow{
-  font-size:12px;letter-spacing:.24em;color:var(--sumi-3);margin-bottom:16px;
+/* 押す所＝主は藍の面、ほかは下線の文字 */
+.lead-act a,.try a{
+  display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:700;
+  color:var(--ai);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;
 }
-header h1{
-  font-size:clamp(27px,5.4vw,42px);line-height:1.35;letter-spacing:.01em;
+.lead-act a:hover,.try a:hover{text-decoration-thickness:2px}
+.lead-act a:first-child,.try a:first-child{background:var(--ai);color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px}
+.lead-act a:first-child:hover,.try a:first-child:hover{background:#163c5e}
+
+/* ---------- 冒頭の台＝画面の並び（端まで） ---------- */
+.narabi{margin:clamp(32px,5vw,60px) calc(50% - 50vw) 0;background:var(--dai);overflow:hidden}
+.narabi .in{display:flex;justify-content:center;gap:clamp(14px,2vw,28px);height:clamp(300px,37vw,520px);padding-top:clamp(24px,3.4vw,48px)}
+.narabi img{flex:0 0 auto;width:clamp(150px,17.5vw,250px);max-width:none;height:auto;align-self:flex-start;border-radius:12px;box-shadow:0 12px 32px rgba(27,50,72,.16)}
+.narabi img.pc{width:clamp(420px,46vw,660px);border-radius:8px}
+.narabi img:nth-child(odd){margin-top:clamp(18px,3vw,44px)}
+@media (max-width:700px){.narabi img.pc{display:none}.narabi img:nth-child(4){margin-top:0}.narabi img:nth-child(2){margin-top:26px}.narabi img:nth-child(5),.narabi img:nth-child(1){margin-top:0}}
+@media (prefers-reduced-motion:no-preference){
+  .narabi img{animation:noseru .7s cubic-bezier(.2,.7,.2,1) backwards}
+  .narabi img:nth-child(2){animation-delay:.06s}.narabi img:nth-child(3){animation-delay:.12s}
+  .narabi img:nth-child(4){animation-delay:.18s}.narabi img:nth-child(5){animation-delay:.24s}
+  @keyframes noseru{from{transform:translateY(70px)}}
 }
-header h1 .em{
-  background:linear-gradient(transparent 64%, var(--shu-usu) 64%);
-  box-decoration-break:clone;-webkit-box-decoration-break:clone;
-}
-/* h1 の下に置く「できること」の帯。スマホ幅では折り返す。 */
-header .scope{
-  list-style:none;margin:18px 0 0;padding:0;
-  display:flex;flex-wrap:wrap;gap:7px 8px;
-}
-header .scope li{
-  font-size:12px;letter-spacing:.04em;line-height:1.6;color:var(--sumi-2);
-  background:var(--men);border:1px solid var(--kei);border-radius:999px;
-  padding:4px 12px;
-}
-header .sub{
-  margin-top:20px;max-width:640px;font-size:15.5px;color:var(--sumi-2);
-}
-header .lead-act{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
-header .lead-act a{
-  display:inline-flex;align-items:center;gap:7px;
-  font-size:13.5px;font-weight:700;text-decoration:none;
-  padding:11px 18px;border-radius:10px;
-  background:var(--ai);color:#fff;border:1px solid var(--ai);
-}
-header .lead-act a.sub{background:transparent;color:var(--ai);border-color:var(--kei)}
-header .lead-act a:hover{filter:brightness(1.12)}
-header .lead-act a.sub:hover{background:var(--ai-usu);filter:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* ---------- 節 ---------- */
-section{padding:46px 0 0}
-.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px;flex-wrap:wrap}
-.sec-h h2{font-size:20px}
-.sec-h .n{font-size:12px;letter-spacing:.2em;color:var(--sumi-3)}
-.sec-lead{margin-bottom:24px;font-size:14px;color:var(--sumi-2);max-width:660px}
+section{padding:clamp(64px,9vw,120px) 0 0}
+.sec-h h2{font-size:clamp(27px,4.2vw,44px);letter-spacing:.01em}
+.sec-lead{margin-top:10px;color:var(--sumi-2);max-width:40em}
+.sec-h + div,.sec-lead + *{margin-top:clamp(24px,3vw,36px)}
 
-/* ---------- 01 計算機 ---------- */
-.calc{
-  background:var(--men);border:1px solid var(--kei);border-radius:15px;
-  padding:22px;display:grid;gap:26px;grid-template-columns:1fr;
-}
-@media (min-width:760px){.calc{grid-template-columns:1fr 1fr;gap:30px}}
-.calc .field{margin-bottom:20px}
-.calc .field:last-child{margin-bottom:0}
-.calc label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
-.calc .row{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
-.calc input[type=range]{flex:1 1 150px;min-width:0;accent-color:var(--ai)}
-.calc input[type=number]{
-  width:104px;flex:0 0 auto;font:inherit;font-size:16px;text-align:right;
-  padding:7px 9px;border-radius:8px;border:1px solid var(--kei);
-  background:var(--kami);color:var(--sumi);
-}
-.calc .numunit{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.calc .unit{font-size:13px;color:var(--sumi-3);white-space:nowrap}
-.calc .hint{margin-top:6px;font-size:12px;color:var(--sumi-3)}
+/* ---------- 作ったもの ---------- */
+.jump{margin-top:clamp(44px,6vw,72px);display:flex;flex-wrap:wrap;gap:0 26px;border-top:1px solid var(--kei);padding-top:10px;font-size:15px}
+.jump a{display:inline-flex;align-items:center;min-height:44px;color:var(--ai);text-underline-offset:5px;text-decoration-thickness:1px}
+.grp{margin-top:clamp(44px,6vw,76px);font-size:clamp(20px,2.4vw,25px);scroll-margin-top:20px}
+.works{margin-top:20px;display:grid;gap:52px 40px}
+@media (min-width:760px){.works{grid-template-columns:1fr 1fr;gap:64px 40px}}
+.work{min-width:0}
+.grp + .work{margin-top:20px}
 
-.calc .out{border-left:3px solid var(--kei);padding-left:18px}
-@media (max-width:759px){.calc .out{border-left:none;border-top:1px solid var(--kei);padding:20px 0 0}}
-.calc .out .line{margin-bottom:16px}
-.calc .out .line:last-child{margin-bottom:0}
-.calc .out .k{font-size:13px;color:var(--sumi-2)}
-.calc .out .v{font-size:clamp(23px,4.6vw,30px);font-weight:700;letter-spacing:.01em}
-.calc .out .v.shu{color:var(--shu)}
-.calc .out .v.midori{color:var(--midori)}
-.calc .out .v small{font-size:15px;font-weight:400;color:var(--sumi-2);margin-left:3px}
-.calc .out .sub{font-size:12.5px;color:var(--sumi-3);margin-top:2px}
+/* 台＝実物の画面を、下を断ち落として載せる */
+.stage{display:flex;justify-content:center;gap:22px;aspect-ratio:3/2;overflow:hidden;background:var(--dai);border-radius:4px;padding:30px 22px 0;position:relative;text-decoration:none}
+.stage img{height:auto;align-self:flex-start;width:47%;max-width:268px;border-radius:11px;box-shadow:0 8px 24px rgba(27,50,72,.15);transition:transform .3s ease}
+.stage.two img{width:41%}
+.stage.two img + img{margin-top:34px}
+.stage img.pc{width:100%;max-width:none;border-radius:7px}
+a.stage:hover img{transform:translateY(-6px)}
+@media (prefers-reduced-motion:reduce){.stage img{transition:none}a.stage:hover img{transform:none}}
+.stage.fig{align-items:center;padding:22px}
+.num{font-size:clamp(22px,3vw,32px);line-height:1.55;font-weight:700;color:var(--ai);font-feature-settings:"palt"}
+.num b{font-size:1.75em;line-height:1.2;letter-spacing:-.01em}
+.num.li{line-height:1.7}
 
-/* ---------- 02 作ったもの ---------- */
-.cards{display:grid;gap:20px;grid-template-columns:1fr}
-@media (min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.work .txt{padding-top:18px}
+.work h4{font-size:clamp(19px,2.1vw,22px)}
+.work h4 .who{display:block;font-size:14px;color:var(--sumi-3);line-height:1.6}
+@media (min-width:860px){
+  .work.wide{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:44px;align-items:center}
+  .work.wide .txt{padding-top:0}
+  .work.wide h4{font-size:27px}
+  .work.wide .stage.fig{aspect-ratio:2.2/1}
+}
+.stage.pc{aspect-ratio:16/11;padding:36px 34px 0;justify-content:flex-start}
+.stage.pc img.pc{width:92%;flex:0 0 auto}
+.stage.pc img.ph{position:absolute;right:26px;bottom:-26px;width:27%;border-radius:12px;box-shadow:0 10px 30px rgba(27,50,72,.26)}
 
-.card{
-  background:var(--men);border:1px solid var(--kei);border-radius:15px;
-  padding:22px 22px 20px;display:flex;flex-direction:column;
-}
-.card.wide{grid-column:1/-1}
-.card .tag{
-  display:inline-block;font-size:11px;letter-spacing:.1em;font-weight:700;
-  color:var(--sumi-2);background:var(--men-2);border-radius:999px;
-  padding:4px 11px;margin-bottom:13px;align-self:flex-start;
-}
-.card .tag.mine{color:var(--midori);background:transparent;border:1px solid currentColor}
-.card h3{font-size:19px;margin-bottom:12px}
+/* 前 → 後 */
+.ba{margin-top:10px;display:grid;gap:4px;font-size:15px;line-height:1.7}
+.ba div{display:grid;grid-template-columns:1.5em 1fr;gap:8px}
+.ba .before{color:var(--sumi-3)}
+.ba .after{font-weight:600}
+.ba .after dt{color:var(--ai)}
+.ba .after + .before{margin-top:8px}
+.hours{margin-top:12px;font-size:15px;font-weight:700;color:var(--midori)}
+.hours .n{display:block}
+.hours .basis{display:block;margin-top:2px;font-size:12.5px;font-weight:400;line-height:1.7;color:var(--sumi-3)}
+.try{margin-top:14px;display:flex;flex-wrap:wrap;gap:2px 20px}
+.try a:first-child{margin-right:2px}
 
-/* 前 → 後（1行ずつ） */
-.ba{margin:0 0 14px;display:grid;gap:7px}
-.ba div{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:baseline;font-size:14px}
-.ba .m{
-  font-size:11px;font-weight:700;letter-spacing:.08em;white-space:nowrap;
-  padding:1px 8px;border-radius:999px;border:1px solid var(--kei);color:var(--sumi-3);
-}
-.ba .after .m{color:var(--ai);border-color:currentColor}
-.ba .before span:last-child{color:var(--sumi-2)}
+details{margin-top:10px;border-top:1px solid var(--kei)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:9px;font-size:14px;color:var(--sumi-2);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg)}
+details[open] summary::before{transform:translateY(2px) rotate(225deg)}
+summary:hover{color:var(--ai)}
+details > :not(summary){font-size:14px;line-height:1.8;color:var(--sumi-2)}
+details > * + *:not(summary){margin-bottom:12px}
+details .kind{color:var(--sumi-3)}
+.fact b{color:var(--sumi)}
+.fact li{padding-left:1.1em;text-indent:-1.1em}
+.fact li + li{margin-top:5px}
+.fact li::before{content:"・";display:inline-block;width:1.1em;text-indent:0}
+.nagare{counter-reset:n;border-left:2px solid var(--kei);padding-left:14px}
+.shot img{display:block;width:100%;height:auto;border-radius:6px}
+.shot figcaption{margin-top:6px;font-size:13px;color:var(--sumi-3)}
 
-.card .fact{
-  margin:0 0 14px;padding:12px 14px;border-radius:10px;
-  background:var(--kami);border:1px solid var(--kei-2);
-  font-size:13px;color:var(--sumi-2);line-height:1.75;
-}
-.card .fact b{color:var(--sumi)}
-.card .fact li{margin:0 0 3px}
-.card .fact ul{margin:0;padding-left:1.15em}
-.card .hours{
-  margin:0 0 14px;font-size:13.5px;font-weight:700;color:var(--midori);
-}
-/* 推定として出すとき（実測と見分けがつくよう、前提を必ず下に添える） */
-.card .hours.est{
-  margin:0 0 14px;padding:11px 13px;border-radius:10px;
-  background:transparent;border:1px dashed var(--kei);
-}
-.card .hours.est .n{display:block}
-.card .hours.est .basis{
-  display:block;margin-top:5px;
-  font-size:12px;font-weight:400;line-height:1.7;color:var(--sumi-3);
-}
+/* ---------- 計算機 ---------- */
+.calc{display:grid;gap:30px 64px;border-top:2px solid var(--sumi);padding-top:28px}
+@media (min-width:800px){.calc{grid-template-columns:1fr 1.1fr}}
+.calc .field + .field{margin-top:26px}
+.calc label{display:block;font-weight:700;margin-bottom:8px}
+.calc .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.calc input[type=range]{flex:1 1 170px;min-width:0;min-height:44px;accent-color:var(--ai)}
+.calc input[type=number]{width:112px;font:inherit;font-size:17px;text-align:right;padding:8px 10px;min-height:44px;border-radius:6px;border:1px solid #8d979f;background:var(--men);color:var(--sumi)}
+.calc .numunit{display:flex;align-items:center;gap:8px}
+.calc .unit{font-size:14px;color:var(--sumi-2);white-space:nowrap}
+.calc .line + .line{margin-top:16px;border-top:1px solid var(--kei);padding-top:14px}
+.calc .k{font-size:14px;color:var(--sumi-2)}
+.calc .v{font-size:clamp(25px,3.4vw,34px);font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
+.calc .line:last-child .v{font-size:clamp(38px,6vw,62px);line-height:1.2}
+.calc .v.shu{color:var(--shu)}
+.calc .v.midori{color:var(--midori)}
+.calc .v small{font-size:15px;font-weight:400;color:var(--sumi-2);margin-left:5px}
+.calc .out .sub{font-size:13px;color:var(--sumi-3)}
 
-.card .try{margin-top:auto;display:flex;flex-wrap:wrap;gap:9px}
-.card .try a{
-  display:inline-flex;align-items:center;gap:7px;
-  font-size:13.5px;font-weight:700;text-decoration:none;
-  padding:10px 16px;border-radius:10px;
-  background:var(--ai);color:#fff;border:1px solid var(--ai);
-}
-.card .try a:hover{filter:brightness(1.12)}
-.card .try a.sub{background:transparent;color:var(--ai);border-color:var(--kei)}
-.card .try a.sub:hover{background:var(--ai-usu);filter:none}
-.card .note{margin-top:12px;font-size:12px;color:var(--sumi-3)}
+/* ---------- 進め方（順番のある節なので番号を付ける） ---------- */
+.steps{counter-reset:s;display:grid;gap:28px 36px}
+@media (min-width:700px){.steps{grid-template-columns:1fr 1fr}}
+@media (min-width:1040px){.steps{grid-template-columns:repeat(4,1fr)}}
+.steps li{counter-increment:s;border-top:2px solid var(--sumi);padding-top:12px}
+.steps li::before{content:counter(s);display:block;font:700 30px/1.3 "Midashi","Hiragino Sans",sans-serif;color:var(--ai)}
+.steps h3{font-size:18px;margin:2px 0 6px}
+.steps p{font-size:14.5px;color:var(--sumi-2);line-height:1.8}
+.burden{margin-top:36px;font-size:15px;color:var(--sumi-2);max-width:46em}
+.burden b{display:block;font-size:17px;color:var(--sumi)}
 
-/* 全幅カードに画面写真を並べるとき（.card.wide.visual）。
-   他のカードに当たらないよう、必ず .card.wide.visual から書く。 */
-.card.wide.visual .vis{display:grid;gap:22px;grid-template-columns:1fr minmax(0,400px);align-items:start}
-@media (max-width:720px){.card.wide.visual .vis{grid-template-columns:1fr;gap:16px}}
-.card.wide.visual .txt{min-width:0}
-.card.wide.visual .txt .fact{margin-bottom:0}
-.card.wide.visual .shots{display:grid;gap:14px}
-.card.wide.visual .shot{margin:0}
-.card.wide.visual .shot img{
-  display:block;width:100%;height:auto;
-  border:1px solid var(--kei);border-radius:11px;background:var(--men-2);
+/* ---------- 費用 ---------- */
+table.price{border-collapse:collapse;width:100%;font-size:15px}
+table.price th,table.price td{padding:16px 14px;text-align:left}
+table.price th:first-child{padding-left:0}
+table.price thead th{font-size:13px;color:var(--sumi-3);border-bottom:2px solid var(--sumi);padding-block:8px}
+table.price tbody th{font-size:18px}
+table.price tbody tr > *{border-bottom:1px solid var(--kei)}
+table.price .yen{font-variant-numeric:tabular-nums;font-weight:700}
+@media (max-width:760px){
+  table.price,table.price tbody,table.price tr,table.price th,table.price td{display:block}
+  table.price thead{display:none}
+  table.price tbody tr{border-top:2px solid var(--sumi);padding:12px 0 18px}
+  table.price tbody tr > *{border:0;padding:0}
+  table.price td{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--kei)}
+  table.price td::before{content:attr(data-l);color:var(--sumi-2);font-weight:400}
 }
-.card.wide.visual .shot figcaption{margin-top:6px;font-size:12px;line-height:1.6;color:var(--sumi-3)}
+.price-note{margin-top:16px;font-size:13.5px;color:var(--sumi-2)}
 
-/* カードの中の流れ図（横並び・スマホでは折り返す）。
-   03「進め方」の .flow とは別物なので、必ず .card .flow から書いて上書きする。 */
-.card .flow{
-  display:flex;flex-wrap:wrap;align-items:center;gap:7px 0;margin:0 0 14px;
-  background:transparent;border:0;border-radius:0;overflow:visible;
-}
-.card .flow > div{display:flex;align-items:center;background:transparent;padding:0}
-.card .flow > div > span{
-  display:inline-block;padding:7px 11px;border-radius:9px;
-  background:var(--kami);border:1px solid var(--kei-2);
-  font-size:12.5px;line-height:1.5;color:var(--sumi-2);
-}
-.card .flow > div:not(:last-child)::after{
-  content:'→';margin:0 7px;font-size:12px;color:var(--sumi-3);
-}
-
-/* ---------- 03 進め方 ---------- */
-.flow{display:grid;gap:2px;grid-template-columns:1fr;background:var(--kei);
-  border:1px solid var(--kei);border-radius:13px;overflow:hidden}
-@media (min-width:700px){.flow{grid-template-columns:1fr 1fr 1fr 1fr}}
-.flow div{background:var(--men);padding:17px 18px}
-.flow .n{font-size:11px;letter-spacing:.18em;color:var(--sumi-3);margin-bottom:5px}
-.flow h3{font-size:15px;margin-bottom:5px}
-.flow p{font-size:13px;color:var(--sumi-2);line-height:1.7}
-.burden{
-  margin-top:16px;padding:13px 17px;border-radius:11px;
-  background:var(--men);border:1px solid var(--kei);border-left:4px solid var(--shu);
-  font-size:13.5px;line-height:1.75;color:var(--sumi-2);
-}
-.burden b{color:var(--sumi)}
-
-/* ---------- 04 費用 ---------- */
-.price-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;
-  border:1px solid var(--kei);border-radius:13px;background:var(--men)}
-table.price{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
-table.price th,table.price td{padding:12px 14px;text-align:left;white-space:nowrap}
-table.price thead th{
-  font-size:12px;letter-spacing:.06em;color:var(--sumi-3);font-weight:700;
-  border-bottom:2px solid var(--sumi);
-}
-table.price tbody th{font-weight:700;font-size:14px}
-table.price tbody tr+tr th,table.price tbody tr+tr td{border-top:1px solid var(--kei-2)}
-table.price tbody tr.reco th{color:var(--shu)}
-table.price tbody tr.reco{background:var(--shu-usu)}
-table.price .yen{font-variant-numeric:tabular-nums}
-.price-note{margin-top:14px;font-size:12.5px;color:var(--sumi-3);line-height:1.8}
-
-/* ---------- 05 考え方 ---------- */
-.think{display:grid;gap:18px;grid-template-columns:1fr}
-@media (min-width:760px){.think{grid-template-columns:1fr 1fr 1fr}}
-.think div{border-top:2px solid var(--sumi);padding-top:14px}
-.think h3{font-size:15.5px;margin-bottom:6px}
-.think p{font-size:13.5px;color:var(--sumi-2)}
-
-/* ---------- 06 資料 ---------- */
-.docs{display:grid;gap:2px;grid-template-columns:1fr;background:var(--kei);
-  border:1px solid var(--kei);border-radius:13px;overflow:hidden}
-@media (min-width:700px){.docs{grid-template-columns:1fr 1fr 1fr}}
-.docs a{
-  background:var(--men);padding:18px;text-decoration:none;display:block;
-}
-.docs a:hover{background:var(--ai-usu)}
-.docs .t{font-size:15px;font-weight:700;color:var(--ai);margin-bottom:4px}
-.docs .d{font-size:13px;color:var(--sumi-2);line-height:1.7}
-
-footer{
-  margin-top:60px;border-top:1px solid var(--kei);padding:26px 0 60px;
-  font-size:13px;color:var(--sumi-3);
-}
+/* ---------- 考え方・資料 ---------- */
+.think,.docs{display:grid;gap:32px 40px}
+@media (min-width:820px){.think{grid-template-columns:1.5fr 1fr 1fr}.docs{grid-template-columns:repeat(3,1fr)}}
+.think h3{font-size:18px;margin-bottom:8px}
+.think p{font-size:15px;color:var(--sumi-2)}
+.docs a{display:block;text-decoration:none;border-top:1px solid var(--kei);padding-top:14px}
+.docs .t{font-size:17px;font-weight:700;color:var(--ai);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.docs a:hover .t{text-decoration-thickness:2px}
+.docs .d{margin-top:4px;font-size:14px;color:var(--sumi-2)}
+footer{margin-top:clamp(64px,9vw,110px);border-top:1px solid var(--kei);padding:24px 0 64px;font-size:14px;color:var(--sumi-2)}
 footer a{color:var(--ai)}
-footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
+
+/* ---------- スマホ＝分野の 1 件目だけ大きく、残りは写真を左に置いた短い行 ---------- */
+p,dd,li{text-wrap:pretty}
+@media (max-width:640px){
+  .works{gap:34px}
+  .works .work:nth-child(n+2){display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 16px;border-top:1px solid var(--kei);padding-top:22px}
+  .works .work:nth-child(n+2) .stage{aspect-ratio:1/1;padding:12px 10px 0;align-self:start}
+  .works .work:nth-child(n+2) .stage img{width:84%;border-radius:7px;margin:0}
+  .works .work:nth-child(n+2) .stage img.pc{width:auto;height:100%;max-width:none;object-fit:cover}
+  .works .work:nth-child(n+2) .stage img.pc{align-self:flex-start;height:92px;border-radius:5px}
+  .works .work:nth-child(n+2) .stage.fig{padding:8px}
+  .works .work:nth-child(n+2) .num{font-size:12px;line-height:1.5}
+  .works .work:nth-child(n+2) .txt{display:contents}
+  .works .work:nth-child(n+2) .txt > *{grid-column:1/-1}
+  .works .work:nth-child(n+2) .txt > h4{grid-column:2;grid-row:1;align-self:center}
+}
+h1,h2,h3,h4{overflow-wrap:anywhere}
+@media (max-width:359px){header h1{font-size:31px}.works .work:nth-child(n+2){grid-template-columns:92px minmax(0,1fr);gap:0 12px}.works .work:nth-child(n+2) .txt > :is(h3,h4){font-size:16px}.works .work:nth-child(n+2) .stage img.pc{height:72px}}
+.nb{white-space:nowrap}
 </style>
 
 <div class="wrap">
 
 <header>
-  <p class="eyebrow">会社ごとに作る業務システム</p>
-  <h1 class="mincho">社長の時間を、<br><span class="em">社長の仕事に戻す。</span></h1>
-  <ul class="scope">
-    <li>業務の画面</li>
-    <li>紙・写真・映像のデジタル化</li>
-    <li>3D の教材</li>
-    <li>既にあるアプリの点検</li>
-  </ul>
-  <p class="sub">
-    既製品に合わせて仕事のやり方を変えるのではなく、<b>いまのやり方に画面のほうを合わせて</b>作ります。
-    転記、電話番、月末の集計。紙の伝票、たまった写真や映像。社長や家族が手でやっている仕事を、一つずつシステムに渡します。
-  </p>
-  <p class="lead-act">
-    <a href="#works">これまでに作ったものを見る</a>
-    <a class="sub" href="shiryo/技術構成資料.pdf">技術構成資料（PDF）</a>
-  </p>
+  <div class="top">
+    <p class="site">会社ごとに作る業務システム</p>
+    <nav aria-label="このページの中"><a href="#works">作ったもの</a><a href="#flow">進め方</a><a href="#price" id="nav-price">費用</a><a href="#docs">資料</a></nav>
+  </div>
+  <h1><span class="ku">社長の時間を、</span><br><span class="ku">社長の仕事に戻す。</span></h1>
+  <div class="hero-t">
+    <p class="sub">
+      既製品に合わせて仕事のやり方を変えるのではなく、<b>いまのやり方に画面のほうを合わせて</b>作ります。
+      転記、電話番、月末の集計。紙の伝票、たまった写真や映像。社長や家族が手でやっている仕事を、一つずつシステムに渡します。
+    </p>
+    <div>
+      <ul class="scope">
+        <li>業務の画面</li>
+        <li>紙・写真・映像のデジタル化</li>
+        <li>3D の教材</li>
+        <li>既にあるアプリの点検</li>
+      </ul>
+      <p class="lead-act">
+        <a href="#works">これまでに作ったものを見る</a>
+        <a class="sab" href="shiryo/技術構成資料.pdf">技術構成資料（PDF）</a>
+      </p>
+    </div>
+  </div>
 </header>
 
+<!-- 冒頭の台＝実物の画面を並べる（色を持つのは画面だけ）。shiriai/ もこの節を取り込むので id を消さない。 -->
+<div class="narabi" id="narabi" role="img" aria-label="これまでに作った画面。コーヒー豆の診断、精肉店の店主の画面、学習塾の請求の画面、パン屋の子ども向けクイズ、習い事教室の月謝の画面">
+  <div class="in">
+    <img src="assets/gamen/coffee.webp" alt="" width="600" height="1200" decoding="async">
+    <img src="assets/gamen/seiniku-kanri.webp" alt="" width="600" height="1200" decoding="async">
+    <img src="assets/gamen/juku-seikyu.webp" alt="" width="1400" height="910" class="pc" decoding="async">
+    <img src="assets/gamen/quiz.webp" alt="" width="600" height="1200" decoding="async">
+    <img src="assets/gamen/kyoshitsu.webp" alt="" width="600" height="1200" decoding="async">
+  </div>
+</div>
+
+<section id="works">
+
+  <div class="sec-h"><h2>これまでに作ったもの</h2></div>
+
+  <p class="sec-lead">
+    「触ってみる」で、納品したシステムが架空のデータで開きます。
+  </p>
+
+    <article class="work wide">
+      <a class="stage pc" href="juku/?screen=quiz" tabindex="-1"><img src="assets/gamen/juku-seikyu.webp" alt="月謝の請求の画面。入金の方法ごとの合計と、保護者に送る文面が並んでいる" width="1400" height="910" class="pc" loading="lazy" decoding="async"><img src="assets/gamen/juku-seito.webp" alt="生徒の画面。歴史の問題に、下の漢字を押して答える" width="600" height="923" class="ph" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">学習塾</span>授業の準備が、教室に入る前に終わる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>誰がどこで詰まっているかは、授業が始まってから分かる</dd></div>
+        <div class="after"><dt>後</dt><dd>生徒が遊んだ記録がそのまま分析画面に出て、教室に入る前に決められる</dd></div>
+        <div class="before"><dt>前</dt><dd>月謝の計算・予約の受付・保護者への連絡が、それぞれ別の場所にある</dd></div>
+        <div class="after"><dt>後</dt><dd>1つのシステムに入り、生徒・保護者・スタッフがそれぞれの画面から使う</dd></div>
+      </dl>
+        <p class="hours" data-case="juku" hidden></p>
+        <div class="try">
+          <a href="juku/?screen=quiz">生徒の画面を触ってみる</a>
+          <a class="sub" href="juku/?screen=analytics">つまずきを見る画面</a>
+          <a class="sub" href="juku/?screen=admin">教材をつくる画面</a>
+          <a class="sub" href="juku/?screen=booking">予約をさばく画面</a>
+          <a class="sub" href="juku/?screen=billing">月謝を請求する画面</a>
+          <a class="sub" href="juku/?screen=hp">この塾のホームページ</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">自分の事業で開発・運用中／11か月以上</p>
+          <p class="fact">
+        自分が経営する学習塾のために作り、実際の生徒・保護者・スタッフが毎日使っています。
+        規模は<b>コミット3,015件・TypeScript 約81,400行</b>（2026年12月20日時点の実測）。
+        ホームページも自分で作り、2026年10月に見た目と文面を作り直しました。
+      </p>
+        </details>
+      </div>
+    </article>
+
+  <ul class="jump" aria-label="分野から探す"><li><a href="#g-mise">お店の受付と販促</a></li><li><a href="#g-kami">紙と数字の仕事</a></li><li><a href="#g-oshieru">教室と教材</a></li><li><a href="#g-kiroku">地域と家族の記録</a></li><li><a href="#g-tenken">作らない仕事</a></li></ul>
+
+  <h3 class="grp" id="g-mise">お店の受付と販促</h3>
+  <div class="works">
+    <article class="work">
+      <a class="stage two" href="seiniku/" tabindex="-1"><img src="assets/gamen/seiniku-chumon.webp" alt="お客さんの注文画面。肉の種類とグラム数を選んでいる" width="600" height="1200" loading="lazy" decoding="async"><img src="assets/gamen/seiniku-kanri.webp" alt="店主の画面。届いた注文に、電話をかけるボタンが付いている" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">精肉店</span>注文の電話番がなくなる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>予約注文を電話で受け、手元の紙に書き取る</dd></div>
+        <div class="after"><dt>後</dt><dd>画面から受け、店主の一覧に並ぶ</dd></div>
+      </dl>
+        <p class="hours" data-case="seiniku" hidden></p>
+        <div class="try">
+          <a href="seiniku/">触ってみる</a>
+          <a class="sub" href="seiniku/kanri.html">店主の画面</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・店舗向け</p>
+          <p class="fact">
+        会員登録もクレジット決済もありません。お支払いは受け取りのときに店頭で。
+        <b>グラム売りなので注文時点では金額が決まらない</b>、という商売の事情に画面のほうを合わせています。
+        2026年9月、お客さまが触る注文ページを Cloudflare Pages へ移しました。Google のお知らせ帯が消え、開くまでが速くなりました。
+        店主の画面では、お知らせのメールが届かなかった注文に赤い印が付きます。
+      </p>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <a class="stage one" href="quiz-kikaku/" tabindex="-1"><img src="assets/gamen/quiz.webp" alt="子どもの画面。「ぜんぶで いくつ？」とパンの絵の問題が出ている" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">パン屋</span>子どもが、もう一度来る</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>また来てもらうきっかけが、値引きしかない</dd></div>
+        <div class="after"><dt>後</dt><dd>会員証のQRをかざすと1日1問だけ出て、正解を貯めると店でごほうびと交換できる</dd></div>
+      </dl>
+        <p class="hours" data-case="quiz" hidden></p>
+        <div class="try">
+          <a href="quiz-kikaku/">触ってみる</a>
+          <a class="sub" href="quiz-kikaku/dashboard.html">成果を見る</a>
+          <a class="sub" href="quiz-kikaku/kanri.html">名簿を見る</a>
+          <a class="sub" href="quiz-kikaku/nayose.html">二重登録をまとめる</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・販促の企画</p>
+          <p class="fact">
+        効いているかどうかは、正答率ではなく<b>リピート率</b>で見ます。
+        追加の月額費用をかけずに、台帳はGoogleの中、お客さんが読み取る入口の画面は Cloudflare Pages に置いて動かしています。
+        その後の改修＝字がまだ読めない子には絵の「あそび問題」（かげ・かぞえて・なかまはずれ）、中学生には定期テストの範囲の問題を先に出します。
+        学年が分からない子には1日1回だけ学年を聞き、お店が名簿で確かめます。同じ子の二重登録は「おなじ子／べつの子」を押すだけで片付きます。
+      </p>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <a class="stage one" href="drink/" tabindex="-1"><img src="assets/gamen/drink.webp" alt="診断の結果。「あまあまフルーツ派！」と、合う1杯が出ている" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">ジューススタンド</span><span class="nb">「どれにしよう」が、</span>6問で決まる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>メニューが多く、初めてのお客さんほど何を頼めばいいか迷う</dd></div>
+        <div class="after"><dt>後</dt><dd>メニューのQRから6問に答えると、その人に合う1杯と次の2杯が理由つきで出る</dd></div>
+      </dl>
+        <div class="try">
+          <a href="drink/">触ってみる</a>
+          <a class="sub" href="https://shindan-mihon.pages.dev" target="_blank" rel="noopener">コーヒー豆の診断（見本）</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・飲食店の販促／稼働中</p>
+          <p class="fact">
+        答え方は全部で<b>1,441通り</b>。その全部を機械で試し、どの答え方でも1位がしっかり合う（相性80点以上）ことを確かめてから、お店と答え合わせをして公開しました。
+        メニューの入れ替えは、お店が自分の画面から行います。
+        同じ型で、コーヒー豆の診断も作っています（7問・5タイプ）。
+      </p>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <a class="stage one" href="https://nail-mihon.pages.dev" target="_blank" rel="noopener" tabindex="-1"><img src="assets/gamen/nail.webp" alt="予約の画面。日にちと空いている時刻を選んでいる" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">ネイルサロン</span>作品を見て、そのまま予約できる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>好みのデザインは SNS の投稿をさかのぼって探し、予約はメッセージで名前や希望日時を書いて送る。空き枠はお客さんから見えない</dd></div>
+        <div class="after"><dt>後</dt><dd>作品を時間・色・テイスト・長さで絞り込み、「このデザインで予約する」から料金の目安と空いている時刻が出る</dd></div>
+      </dl>
+        <div class="try">
+          <a href="https://nail-mihon.pages.dev" target="_blank" rel="noopener">触ってみる</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">見本（架空のデータ）・サロン向け</p>
+          <p class="fact">
+        ネイルサロン向けの予約とギャラリーの見本です。<b>予約とお客さまのデータは架空</b>です。
+        新規は申込みのあと店主が承認し、2回目からは専用のリンクで「前回と同じ内容」を選ぶだけで予約できます。会員登録やパスワードはありません。
+        店主の画面では、承認・案内の文面づくり・空き枠のお知らせ文・顧客台帳・月ごとの売上を、スマホから扱います。
+      </p>
+        </details>
+      </div>
+    </article>
+  </div>
+
+  <h3 class="grp" id="g-kami">紙と数字の仕事</h3>
+  <div class="works">
+    <article class="work">
+      <div class="stage fig"><p class="num">控え<b>27枚</b>を<br><b>61秒</b>で処理</p></div>
+      <div class="txt">
+        <h4><span class="who">ネット通販の発送</span>番号の転記がなくなる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>発送伝票の控えを見ながら、追跡番号を1件ずつ手で打ち直す</dd></div>
+        <div class="after"><dt>後</dt><dd>控えをスキャナーに通すだけで、注文と突き合わせて発送のお知らせまで出る</dd></div>
+      </dl>
+        <p class="hours" data-case="ec" hidden></p>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・発送業務</p>
+          <div class="fact">
+        <ul>
+          <li><b>控え27枚を61秒で処理</b></li>
+          <li>1桁の誤読が最終出力まで通り抜ける経路は<b>14,040通り中0通り</b>（3段構成の検算）</li>
+          <li>実作業11時間＋打合せ2時間で構築</li>
+        </ul>
+      </div>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <div class="stage fig"><p class="num">台帳<b>645枚</b>、<br>およそ<b>31.3トン</b></p></div>
+      <div class="txt">
+        <h4><span class="who">手書きの伝票</span>エクセルへの打ち込みがなくなる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>手書きの伝票を1枚ずつ見て、品目・重さ・検査日・等級ごとの数量をエクセルに打ち込む</dd></div>
+        <div class="after"><dt>後</dt><dd>スキャンした紙がそのまま台帳に貯まり、人は印の付いた紙だけを画面で見比べる</dd></div>
+      </dl>
+        <p class="hours" data-case="denpyo" hidden></p>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・仕入の記録／試験運用中</p>
+          <div class="fact">
+        <ul>
+          <li>人が目で確かめるのは<b>印の付いた紙だけ</b>（直近の3回＝7枚のうち0枚、5枚のうち4枚、8枚のうち3枚）</li>
+          <li>読み取った値は機械で検算し、合わないものは台帳に入れず「要確認」に分けます</li>
+          <li>同じ紙が2回スキャンされたときは、中身を見比べて止めます</li>
+          <li>試験運用の実績＝2026年12月20日時点で<b>台帳 645 枚・累計およそ 31.3 トン分の仕入れ</b>。検算に合わず「要確認」へ回っているのは 17 枚です。</li>
+        </ul>
+      </div>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <a class="stage one" href="uriage/" tabindex="-1"><img src="assets/gamen/uriage.webp" alt="売上の入力画面。事業・収入か支出か・金額を選んで入れる" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">個人事業主</span>月末の集計がなくなる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>売上と経費を紙とばらばらの記録に残し、月末にまとめて集計する</dd></div>
+        <div class="after"><dt>後</dt><dd>その場でスマホから入れ、事業ごとの収支と年度累計が自動で出る</dd></div>
+      </dl>
+        <p class="hours" data-case="uriage" hidden></p>
+        <div class="try">
+          <a href="uriage/">触ってみる</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・個人事業主向け</p>
+          <p class="fact">
+        いくつも事業をやっている個人事業主のための画面です。<b>3タップで1件。</b>
+        よく使う勘定科目が上に来るので、指が覚えます。
+      </p>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <a class="stage one" href="nomikai/" tabindex="-1"><img src="assets/gamen/nomikai.webp" alt="精算の結果。1人ずつの負担と、誰にいくら払うかが出ている" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">幹事</span>割り勘の計算と集金が、<span class="nb">その場で終わる</span></h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>手元の表計算で割り、参加者どうしで送金し合う</dd></div>
+        <div class="after"><dt>後</dt><dd>スマホの1画面で割り、受け渡しは幹事にまとまる</dd></div>
+      </dl>
+        <p class="hours" data-case="nomikai" hidden></p>
+        <div class="try">
+          <a href="nomikai/">触ってみる</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・その場で使う道具</p>
+          <p class="fact">
+        「先輩は多め・学生は少なめ」を係数で決められ、端数は100円単位に切り上げます。
+        元にした表計算と<b>2,639項目の数値が全一致</b>することを突き合わせて確認しました。
+        2026年8月、15人の会で実際に精算に使いました。
+      </p>
+        </details>
+      </div>
+    </article>
+  </div>
+
+  <h3 class="grp" id="g-oshieru">教室と教材</h3>
+  <div class="works">
+    <article class="work">
+      <a class="stage one" href="https://kyoshitsu-mihon.pages.dev" target="_blank" rel="noopener" tabindex="-1"><img src="assets/gamen/kyoshitsu.webp" alt="月謝の画面。まだの方が2人と出て、名前の横に済・まだが並んでいる" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">習い事教室</span>月謝・出欠・発表会の映像が、1つの画面にまとまる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>月謝の入金・毎週の出欠・発表会の映像が、それぞれ別の場所にある</dd></div>
+        <div class="after"><dt>後</dt><dd>「月謝」「出欠」「発表会」を1つの画面で切り替えて見る</dd></div>
+      </dl>
+        <div class="try">
+          <a href="https://kyoshitsu-mihon.pages.dev" target="_blank" rel="noopener">触ってみる</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">見本（架空のデータ）・教室向け</p>
+          <p class="fact">
+        音楽教室を例にした見本です。<b>教室・生徒の名前はすべて架空</b>です。
+        出欠は押すと変わり、発表会の映像は公演ごとにまとまります。
+        見本の日付は開いた日に合わせて動くので、いつ開いても今月の月謝として見られます。
+      </p>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <div class="stage fig"><ul class="num li"><li>持ち主</li><li>全部見せる</li><li>選んだ曲だけ</li><li>作品ページ</li></ul></div>
+      <div class="txt">
+        <h4><span class="who">発表会・演奏会の映像</span>見せたい相手にだけ、リンク1本で届く</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>発表会の映像を DVD にして配る。全編に、ほかのご家庭の子どもも映っている</dd></div>
+        <div class="after"><dt>後</dt><dd>曲ごとに区切って書庫に置き、出演者ごとのリンクから、その人の曲だけを見られる</dd></div>
+      </dl>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・教室と演奏家向け</p>
+          <div class="fact">
+        <ul>
+          <li>見せ方はリンク1本で<b>4種類</b>（持ち主／全部見せる／選んだ曲だけ／作品ページ）。ログインの操作はありません。</li>
+          <li>限られたリンクは、<b>切り出した1曲のファイルしか返しません</b>。時刻で隠すだけでは、早送りや通信の中身から全編が見えてしまうためです。</li>
+          <li>ほかのご家庭の子どもが映る書庫では、全編を渡すリンクを仕組みの側で作れないようにしています。既定はすべて非公開（検索に出さない）で、変換のときに撮影場所などの情報を消します。</li>
+          <li>1つの仕組み（Cloudflare の Worker・D1・R2）で何軒分でも配り、書庫を足すのは台帳1枚です。上の「映像と音声の書庫」と同じ考え方を、教室向けにまとめ直しました。</li>
+        </ul>
+      </div>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <a class="stage one" href="https://kankokugo-steps.com" target="_blank" rel="noopener" tabindex="-1"><img src="assets/gamen/kankokugo.webp" alt="アプリの最初の画面。登録なしで始められる" width="600" height="1200" loading="lazy" decoding="async"></a>
+      <div class="txt">
+        <h4><span class="who">韓国語の練習アプリ</span>文字の読み方から、4択で少しずつ</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>ゼロから始めると、ハングルの読み方でつまずいて続かない</dd></div>
+        <div class="after"><dt>後</dt><dd>読み方から 1 問ずつ進み、単語は 読む → 聞く → 言える の順に重ねていく</dd></div>
+      </dl>
+        <div class="try">
+          <a href="https://kankokugo-steps.com" target="_blank" rel="noopener">触ってみる</a>
+        </div>
+        <details><summary>くわしく</summary>
+          <p class="kind">自社・公開中</p>
+          <p class="fact">
+        自分で韓国語を学びながら、その順番をそのまま教材にしているアプリです。
+        2026年9月24日に作り始め、<b>443 コース・7,095 問</b>（12月20日時点の実測）。
+        学習塾のシステムと同じ土台（Next.js・Supabase）の上に作り、問題はデータとして足していく作りです。
+      </p>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <div class="stage pc1"><img src="assets/gamen/kendo-3d.webp" alt="3D の人体が 2 体並び、働いている筋肉が色で出ている画面" width="1000" height="636" class="pc" loading="lazy" decoding="async"></div>
+      <div class="txt">
+        <h4><span class="who">スポーツ指導の 3D 教材</span>「どこの筋肉を<span class="nb">使うか」が、</span><span class="nb">3D の体に</span>色で出る</h4>
+        <dl class="ba">
+            <div class="before"><dt>前</dt><dd>素振りや打ち込みで使う筋肉は、言葉と実演でしか伝えられない</dd></div>
+            <div class="after"><dt>後</dt><dd>3D の人体が動作を再生し、そのとき働く筋肉が色と濃淡で光る。指導者は自分で教材を作って書き出せる</dd></div>
+          </dl>
+        <details><summary>くわしく</summary>
+          <p class="kind">自社・試作中</p>
+          <ol class="nagare"><li>公開されている解剖学のデータ（筋肉の形）</li><li>3D の素体に載せる</li><li>動作を局面ごとに作る</li><li>局面ごとに使う筋肉を色で指定</li><li>ブラウザで再生・教材を書き出し</li></ol>
+          <div class="fact">
+            <ul>
+              <li>筋肉の形は、公開されている解剖学の 3D データ（BodyParts3D・CC BY 4.0）を使い、出典を画面に明記しています。素体は MakeHuman（CC0）。<b>18 群・33 筋</b>で持ち、うち 31 筋は実際の形のメッシュです。</li>
+              <li>ブラウザだけで動きます（three.js・アプリの入れ物なし）。教材は JSON で書き出し・読み込みでき、指導者どうしで共有できます。</li>
+              <li>いまは<b>教材 2 本</b>（正面素振り・面打ち）。指導者に見てもらい、色の実感と子どもへの伝わり方を確かめている段階です。</li>
+            </ul>
+          </div>
+          <figure class="shot"><img src="assets/gamen/kendo-tsukuru.webp" alt="教材を作る画面。関節の角度をスライダーで動かしている" width="1000" height="636" loading="lazy" decoding="async"><figcaption>教材を作る画面</figcaption></figure>
+        </details>
+      </div>
+    </article>
+  </div>
+
+  <h3 class="grp" id="g-kiroku">地域と家族の記録</h3>
+  <div class="works">
+    <article class="work">
+      <div class="stage one"><img src="assets/gamen/machi-map.webp" alt="地図の画面。地域の丸ボタン、ジャンルとイベントの絞り込み、色分けした地域の上にお店の印が並んでいる" width="750" height="1460" loading="lazy" decoding="async"></div>
+      <div class="txt">
+        <h4><span class="who">地域の紹介地図</span>投稿で流れていったお店が、地図で探せる</h4>
+        <dl class="ba">
+            <div class="before"><dt>前</dt><dd>地域のお店の紹介は SNS の投稿に積み重なるだけで、近くの店や同じジャンルの店を後から探せない</dd></div>
+            <div class="after"><dt>後</dt><dd>紹介したお店が地図に並び、地域・ジャンル・イベントで絞り込める。会場ごとの QR から、その場の近くの店が開く</dd></div>
+          </dl>
+        <details><summary>くわしく</summary>
+          <p class="kind">地域の協力・無償</p>
+          <ol class="nagare"><li>紹介の投稿を集める</li><li>店名・地域・ジャンルを起こす</li><li>住所から位置を出す</li><li>閉店を調べて反映</li><li>地図で公開</li></ol>
+          <div class="fact">
+            <ul>
+              <li>集めた投稿 578 件から、お店でないもの 96 件を除いて<b>紹介店 235 か所</b>を地図に起こしました（営業中 213・閉店 22）。</li>
+              <li>閉店した店は消さず、灰色の印で記録として残します。住所があいまいな店は印を薄くし「位置は目安」と出します。</li>
+              <li>イベントの会場 8 か所に、それぞれの QR を用意。協賛の印は期間中だけ出し、金額は出しません。</li>
+              <li>画面は静的なページで、Cloudflare Pages に置いています（月々の費用なし）。地図の部品は Leaflet、背景は国土地理院の地図です。</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <div class="stage one"><img src="assets/gamen/buyo-shoko.webp" alt="書庫の画面。演目名・種別・長さ・日付・場所が並んだ一覧" width="750" height="1200" loading="lazy" decoding="async"></div>
+      <div class="txt">
+        <h4><span class="who">映像と音声の書庫</span>棚の DVD とカセットが、スマホで演目ごとに見られる</h4>
+        <dl class="ba">
+            <div class="before"><dt>前</dt><dd>日本舞踊の舞台の記録が DVD やカセットのまま棚にあり、再生機がないと見られない</dd></div>
+            <div class="after"><dt>後</dt><dd>取り込んで演目ごとに並べた書庫。スマホから開いて、その場で再生できる。家族でも足していける作り</dd></div>
+          </dl>
+        <details><summary>くわしく</summary>
+          <p class="kind">家族のために・無償</p>
+          <ol class="nagare"><li>DVD・ビデオ・カセットを Mac に入れる</li><li>変換（HandBrake・ffmpeg）</li><li>題字から演目名の候補を読む</li><li>台帳に登録・R2 に置く</li><li>スマホで演目ごとに再生</li></ol>
+          <div class="fact">
+            <ul>
+              <li>実績＝<b>台帳 408 件</b>（2026年10月20日時点）。9月に DVD 4 枚・台帳 24 件から始め、DVD・ビデオテープ・カセットの音声を順に取り込みました。</li>
+              <li>祖父の家に置いた Mac は、<b>DVD を入れるだけ</b>で 変換・配信・台帳への登録まで進みます。取り込みの道具は自分で新しい版に入れ替わり、失敗したら前の版に戻ります。</li>
+              <li>演目名は、映像の冒頭の題字から候補を読み取って台帳に入れます。確かでないものは空のまま残し、推定では埋めません。</li>
+              <li>配信は Cloudflare R2、画面は Cloudflare Pages。Google ドライブは配信用ではなく、再生が途中で止まるのを実機で確かめてから切り替えました。Worker を前に置き、途中から再生できる・送り込みと削除には鍵が要る・消したものを 30 日は戻せる、を持たせています。</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <div class="stage pc1"><img src="assets/gamen/sofu-gallery.webp" alt="作品ギャラリーの一覧画面。題名・年・♥の数・ひとことの数が並んでいる" width="1200" height="1150" class="pc" loading="lazy" decoding="async"></div>
+      <div class="txt">
+        <h4><span class="who">作品ギャラリー</span>押し入れの作品が、親戚みんなのスマホに届く</h4>
+        <dl class="ba">
+            <div class="before"><dt>前</dt><dd>祖父が作った粘土のレリーフ画50点あまりは、実家に来た人しか見られない</dd></div>
+            <div class="after"><dt>後</dt><dd>写真を1枚ずつ載せた紹介ページ。見た人は♥やひとことを残せて、撮った写真をその場から投稿できる。回転台で撮った写真は、画面の上で左右に回して見られる（左右30°・5°刻み・13枚）</dd></div>
+          </dl>
+        <details><summary>くわしく</summary>
+          <p class="kind">家族のために・無償</p>
+          <ol class="nagare"><li>撮影（回転台）</li><li>名前付け</li><li>取込</li><li>回転画像を生成</li><li>公開</li></ol>
+          <div class="fact">
+            <ul>
+              <li>画面は Cloudflare Pages、台帳はスプレッドシートです。写真は合言葉なしで誰でも投稿でき、届いた瞬間に並びます。</li>
+              <li>別々の場所に置いた画面とデータをつなぐ所（CORS）で一度つまずき、実機で通るまで確かめてから公開しました。</li>
+              <li>いま公開している<b>9 点は、すべて回して見られます</b>。撮影の手順（角度の目盛り紙を敷く・正面を必ず1枚）を決めてあり、撮り足すたびに取り込んで増やせます。</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </article>
+    <article class="work">
+      <div class="stage one"><img src="assets/gamen/nengajo.webp" alt="年賀状の裏面を作る画面。羊の絵の年賀状ができている" width="600" height="1200" loading="lazy" decoding="async"></div>
+      <div class="txt">
+        <h4><span class="who">年賀状</span>住所録から裏面・宛名面まで、ブラウザ1つで作れる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>住所録・裏面のデザイン・宛名の印刷を、別々のソフトや手書きで用意する</dd></div>
+        <div class="after"><dt>後</dt><dd>住所録・裏面・宛名面・封筒・のし紙を1つの画面で作り、印刷・PDF・画像に書き出す</dd></div>
+      </dl>
+        <details><summary>くわしく</summary>
+          <p class="kind">家族のために・公開中</p>
+          <p class="fact">
+        住所録・差出人・デザインは、<b>使う人の端末の中だけ</b>に保存する作りです（住所録をサーバーに置きません）。
+        端末を替えるときは、控えのファイルで移します。
+        家族や知り合いに、リンクを渡して使ってもらう形です。
+      </p>
+        </details>
+      </div>
+    </article>
+  </div>
+
+  <h3 class="grp" id="g-tenken">作らない仕事</h3>
+    <article class="work wide">
+      <div class="stage fig"><p class="num">重大な問題<b>0件</b>、<br>直すべき点<b>3件</b></p></div>
+      <div class="txt">
+        <h4><span class="who">アプリの点検</span>作ったものを、公開する前に見てもらえる</h4>
+        <dl class="ba">
+        <div class="before"><dt>前</dt><dd>自分で作ったアプリが安全かどうか、判断できる人が周りにいない</dd></div>
+        <div class="after"><dt>後</dt><dd>コードを読んで、直すべき箇所を重い順に並べた報告書にする。直す作業は作った本人が行う</dd></div>
+      </dl>
+        <details><summary>くわしく</summary>
+          <p class="kind">受託・点検（作らない仕事）</p>
+          <div class="fact">
+        <ul>
+          <li>初回の点検では、<b>重大な問題 0 件・直すべき点 3 件</b>を報告書にしました。3件の中身は、他人のデータが見えてしまう作りと、入力欄からの攻撃に関わる箇所です。</li>
+        </ul>
+      </div>
+        </details>
+      </div>
+    </article>
+</section>
+
 <section id="cost">
-  <div class="sec-h"><span class="n">01</span><h2>社長の1時間は、いくらか</h2></div>
+  <div class="sec-h"><h2>社長の1時間は、いくらか</h2></div>
   <p class="sec-lead">
     手作業そのものより、その時間に社長が本来やれたはずのことのほうが高くつきます。
   </p>
@@ -378,436 +792,32 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
   </div>
 </section>
 
-<section id="works">
-  <div class="sec-h"><span class="n">02</span><h2>これまでに作ったもの</h2></div>
-  <p class="sec-lead">
-    「触ってみる」で、納品したシステムが架空のデータで開きます。
-  </p>
-
-  <div class="cards">
-
-    <div class="card wide">
-      <span class="tag mine">自分の事業で開発・運用中／11か月以上</span>
-      <h3>学習塾｜授業の準備が、教室に入る前に終わる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>誰がどこで詰まっているかは、授業が始まってから分かる</span></div>
-        <div class="after"><span class="m">後</span><span>生徒が遊んだ記録がそのまま分析画面に出て、教室に入る前に決められる</span></div>
-        <div class="before"><span class="m">前</span><span>月謝の計算・予約の受付・保護者への連絡が、それぞれ別の場所にある</span></div>
-        <div class="after"><span class="m">後</span><span>1つのシステムに入り、生徒・保護者・スタッフがそれぞれの画面から使う</span></div>
-      </div>
-      <p class="fact">
-        自分が経営する学習塾のために作り、実際の生徒・保護者・スタッフが毎日使っています。
-        規模は<b>コミット3,015件・TypeScript 約81,400行</b>（2026年12月20日時点の実測）。
-        ホームページも自分で作り、2026年10月に見た目と文面を作り直しました。
-      </p>
-      <p class="hours" data-case="juku" hidden></p>
-      <div class="try">
-        <a href="juku/?screen=quiz">生徒の画面を触ってみる</a>
-        <a class="sub" href="juku/?screen=analytics">つまずきを見る画面</a>
-        <a class="sub" href="juku/?screen=admin">教材をつくる画面</a>
-        <a class="sub" href="juku/?screen=booking">予約をさばく画面</a>
-        <a class="sub" href="juku/?screen=billing">月謝を請求する画面</a>
-        <a class="sub" href="juku/?screen=hp">この塾のホームページ</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・店舗向け</span>
-      <h3>精肉店｜注文の電話番がなくなる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>予約注文を電話で受け、手元の紙に書き取る</span></div>
-        <div class="after"><span class="m">後</span><span>画面から受け、店主の一覧に並ぶ</span></div>
-      </div>
-      <p class="fact">
-        会員登録もクレジット決済もありません。お支払いは受け取りのときに店頭で。
-        <b>グラム売りなので注文時点では金額が決まらない</b>、という商売の事情に画面のほうを合わせています。
-        2026年9月、お客さまが触る注文ページを Cloudflare Pages へ移しました。Google のお知らせ帯が消え、開くまでが速くなりました。
-        店主の画面では、お知らせのメールが届かなかった注文に赤い印が付きます。
-      </p>
-      <p class="hours" data-case="seiniku" hidden></p>
-      <div class="try">
-        <a href="seiniku/">触ってみる</a>
-        <a class="sub" href="seiniku/kanri.html">店主の画面</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・個人事業主向け</span>
-      <h3>個人事業主｜月末の集計がなくなる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>売上と経費を紙とばらばらの記録に残し、月末にまとめて集計する</span></div>
-        <div class="after"><span class="m">後</span><span>その場でスマホから入れ、事業ごとの収支と年度累計が自動で出る</span></div>
-      </div>
-      <p class="fact">
-        いくつも事業をやっている個人事業主のための画面です。<b>3タップで1件。</b>
-        よく使う勘定科目が上に来るので、指が覚えます。
-      </p>
-      <p class="hours" data-case="uriage" hidden></p>
-      <div class="try">
-        <a href="uriage/">触ってみる</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・販促の企画</span>
-      <h3>パン屋｜子どもが、もう一度来る</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>また来てもらうきっかけが、値引きしかない</span></div>
-        <div class="after"><span class="m">後</span><span>会員証のQRをかざすと1日1問だけ出て、正解を貯めると店でごほうびと交換できる</span></div>
-      </div>
-      <p class="fact">
-        効いているかどうかは、正答率ではなく<b>リピート率</b>で見ます。
-        追加の月額費用をかけずに、台帳はGoogleの中、お客さんが読み取る入口の画面は Cloudflare Pages に置いて動かしています。
-        その後の改修＝字がまだ読めない子には絵の「あそび問題」（かげ・かぞえて・なかまはずれ）、中学生には定期テストの範囲の問題を先に出します。
-        学年が分からない子には1日1回だけ学年を聞き、お店が名簿で確かめます。同じ子の二重登録は「おなじ子／べつの子」を押すだけで片付きます。
-      </p>
-      <p class="hours" data-case="quiz" hidden></p>
-      <div class="try">
-        <a href="quiz-kikaku/">触ってみる</a>
-        <a class="sub" href="quiz-kikaku/dashboard.html">成果を見る</a>
-        <a class="sub" href="quiz-kikaku/kanri.html">名簿を見る</a>
-        <a class="sub" href="quiz-kikaku/nayose.html">二重登録をまとめる</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・飲食店の販促／稼働中</span>
-      <h3>ジューススタンド｜「どれにしよう」が、6問で決まる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>メニューが多く、初めてのお客さんほど何を頼めばいいか迷う</span></div>
-        <div class="after"><span class="m">後</span><span>メニューのQRから6問に答えると、その人に合う1杯と次の2杯が理由つきで出る</span></div>
-      </div>
-      <p class="fact">
-        答え方は全部で<b>1,441通り</b>。その全部を機械で試し、どの答え方でも1位がしっかり合う（相性80点以上）ことを確かめてから、お店と答え合わせをして公開しました。
-        メニューの入れ替えは、お店が自分の画面から行います。
-        同じ型で、コーヒー豆の診断も作っています（7問・5タイプ）。
-      </p>
-      <div class="try">
-        <a href="drink/">触ってみる</a>
-        <a class="sub" href="https://shindan-mihon.pages.dev" target="_blank" rel="noopener">コーヒー豆の診断（見本）</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・発送業務</span>
-      <h3>ネット通販の発送｜番号の転記がなくなる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>発送伝票の控えを見ながら、追跡番号を1件ずつ手で打ち直す</span></div>
-        <div class="after"><span class="m">後</span><span>控えをスキャナーに通すだけで、注文と突き合わせて発送のお知らせまで出る</span></div>
-      </div>
-      <div class="fact">
-        <ul>
-          <li><b>控え27枚を61秒で処理</b></li>
-          <li>1桁の誤読が最終出力まで通り抜ける経路は<b>14,040通り中0通り</b>（3段構成の検算）</li>
-          <li>実作業11時間＋打合せ2時間で構築</li>
-        </ul>
-      </div>
-      <p class="hours" data-case="ec" hidden></p>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・仕入の記録／試験運用中</span>
-      <h3>手書きの伝票｜エクセルへの打ち込みがなくなる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>手書きの伝票を1枚ずつ見て、品目・重さ・検査日・等級ごとの数量をエクセルに打ち込む</span></div>
-        <div class="after"><span class="m">後</span><span>スキャンした紙がそのまま台帳に貯まり、人は印の付いた紙だけを画面で見比べる</span></div>
-      </div>
-      <div class="fact">
-        <ul>
-          <li>人が目で確かめるのは<b>印の付いた紙だけ</b>（直近の3回＝7枚のうち0枚、5枚のうち4枚、8枚のうち3枚）</li>
-          <li>読み取った値は機械で検算し、合わないものは台帳に入れず「要確認」に分けます</li>
-          <li>同じ紙が2回スキャンされたときは、中身を見比べて止めます</li>
-          <li>試験運用の実績＝2026年12月20日時点で<b>台帳 645 枚・累計およそ 31.3 トン分の仕入れ</b>。検算に合わず「要確認」へ回っているのは 17 枚です。</li>
-        </ul>
-      </div>
-      <p class="hours" data-case="denpyo" hidden></p>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・点検（作らない仕事）</span>
-      <h3>アプリの点検｜作ったものを、公開する前に見てもらえる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>自分で作ったアプリが安全かどうか、判断できる人が周りにいない</span></div>
-        <div class="after"><span class="m">後</span><span>コードを読んで、直すべき箇所を重い順に並べた報告書にする。直す作業は作った本人が行う</span></div>
-      </div>
-      <div class="fact">
-        <ul>
-          <li>初回の点検では、<b>重大な問題 0 件・直すべき点 3 件</b>を報告書にしました。3件の中身は、他人のデータが見えてしまう作りと、入力欄からの攻撃に関わる箇所です。</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">見本（架空のデータ）・教室向け</span>
-      <h3>習い事教室｜月謝・出欠・発表会の映像が、1つの画面にまとまる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>月謝の入金・毎週の出欠・発表会の映像が、それぞれ別の場所にある</span></div>
-        <div class="after"><span class="m">後</span><span>「月謝」「出欠」「発表会」を1つの画面で切り替えて見る</span></div>
-      </div>
-      <p class="fact">
-        音楽教室を例にした見本です。<b>教室・生徒の名前はすべて架空</b>です。
-        出欠は押すと変わり、発表会の映像は公演ごとにまとまります。
-        見本の日付は開いた日に合わせて動くので、いつ開いても今月の月謝として見られます。
-      </p>
-      <div class="try">
-        <a href="https://kyoshitsu-mihon.pages.dev" target="_blank" rel="noopener">触ってみる</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">見本（架空のデータ）・サロン向け</span>
-      <h3>ネイルサロン｜作品を見て、そのまま予約できる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>好みのデザインは SNS の投稿をさかのぼって探し、予約はメッセージで名前や希望日時を書いて送る。空き枠はお客さんから見えない</span></div>
-        <div class="after"><span class="m">後</span><span>作品を時間・色・テイスト・長さで絞り込み、「このデザインで予約する」から料金の目安と空いている時刻が出る</span></div>
-      </div>
-      <p class="fact">
-        ネイルサロン向けの予約とギャラリーの見本です。<b>予約とお客さまのデータは架空</b>です。
-        新規は申込みのあと店主が承認し、2回目からは専用のリンクで「前回と同じ内容」を選ぶだけで予約できます。会員登録やパスワードはありません。
-        店主の画面では、承認・案内の文面づくり・空き枠のお知らせ文・顧客台帳・月ごとの売上を、スマホから扱います。
-      </p>
-      <div class="try">
-        <a href="https://nail-mihon.pages.dev" target="_blank" rel="noopener">触ってみる</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag mine">自社・公開中</span>
-      <h3>韓国語の練習アプリ｜文字の読み方から、4択で少しずつ</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>ゼロから始めると、ハングルの読み方でつまずいて続かない</span></div>
-        <div class="after"><span class="m">後</span><span>読み方から 1 問ずつ進み、単語は 読む → 聞く → 言える の順に重ねていく</span></div>
-      </div>
-      <p class="fact">
-        自分で韓国語を学びながら、その順番をそのまま教材にしているアプリです。
-        2026年9月24日に作り始め、<b>443 コース・7,095 問</b>（12月20日時点の実測）。
-        学習塾のシステムと同じ土台（Next.js・Supabase）の上に作り、問題はデータとして足していく作りです。
-      </p>
-      <div class="try">
-        <a href="https://kankokugo-steps.com" target="_blank" rel="noopener">触ってみる</a>
-      </div>
-    </div>
-
-    <div class="card wide visual">
-      <span class="tag">地域の協力・無償</span>
-      <h3>地域の紹介地図｜投稿で流れていったお店が、地図で探せる</h3>
-      <div class="vis">
-        <div class="txt">
-          <div class="ba">
-            <div class="before"><span class="m">前</span><span>地域のお店の紹介は SNS の投稿に積み重なるだけで、近くの店や同じジャンルの店を後から探せない</span></div>
-            <div class="after"><span class="m">後</span><span>紹介したお店が地図に並び、地域・ジャンル・イベントで絞り込める。会場ごとの QR から、その場の近くの店が開く</span></div>
-          </div>
-          <div class="flow">
-            <div><span>紹介の投稿を集める</span></div>
-            <div><span>店名・地域・ジャンルを起こす</span></div>
-            <div><span>住所から位置を出す</span></div>
-            <div><span>閉店を調べて反映</span></div>
-            <div><span>地図で公開</span></div>
-          </div>
-          <div class="fact">
-            <ul>
-              <li>集めた投稿 578 件から、お店でないもの 96 件を除いて<b>紹介店 235 か所</b>を地図に起こしました（営業中 213・閉店 22）。</li>
-              <li>閉店した店は消さず、灰色の印で記録として残します。住所があいまいな店は印を薄くし「位置は目安」と出します。</li>
-              <li>イベントの会場 8 か所に、それぞれの QR を用意。協賛の印は期間中だけ出し、金額は出しません。</li>
-              <li>画面は静的なページで、Cloudflare Pages に置いています（月々の費用なし）。地図の部品は Leaflet、背景は国土地理院の地図です。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="shots">
-          <figure class="shot">
-            <img src="assets/machi-map.png" alt="地図の画面。地域の丸ボタン、ジャンルとイベントの絞り込み、色分けした地域の上にお店の印が並んでいる" loading="lazy" width="750" height="1460">
-            <figcaption>地図の画面</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
-
-    <div class="card wide visual">
-      <span class="tag">家族のために・無償</span>
-      <h3>作品ギャラリー｜押し入れの作品が、親戚みんなのスマホに届く</h3>
-      <div class="vis">
-        <div class="txt">
-          <div class="ba">
-            <div class="before"><span class="m">前</span><span>祖父が作った粘土のレリーフ画50点あまりは、実家に来た人しか見られない</span></div>
-            <div class="after"><span class="m">後</span><span>写真を1枚ずつ載せた紹介ページ。見た人は♥やひとことを残せて、撮った写真をその場から投稿できる。回転台で撮った写真は、画面の上で左右に回して見られる（左右30°・5°刻み・13枚）</span></div>
-          </div>
-          <div class="flow">
-            <div><span>撮影（回転台）</span></div>
-            <div><span>名前付け</span></div>
-            <div><span>取込</span></div>
-            <div><span>回転画像を生成</span></div>
-            <div><span>公開</span></div>
-          </div>
-          <div class="fact">
-            <ul>
-              <li>画面は Cloudflare Pages、台帳はスプレッドシートです。写真は合言葉なしで誰でも投稿でき、届いた瞬間に並びます。</li>
-              <li>別々の場所に置いた画面とデータをつなぐ所（CORS）で一度つまずき、実機で通るまで確かめてから公開しました。</li>
-              <li>いま公開している<b>9 点は、すべて回して見られます</b>。撮影の手順（角度の目盛り紙を敷く・正面を必ず1枚）を決めてあり、撮り足すたびに取り込んで増やせます。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="shots">
-          <figure class="shot">
-            <img src="assets/sofu-gallery.png" alt="作品ギャラリーの一覧画面。題名・年・♥の数・ひとことの数が並んでいる" loading="lazy" width="1200" height="1150">
-            <figcaption>一覧の画面</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
-
-    <div class="card wide visual">
-      <span class="tag">家族のために・無償</span>
-      <h3>映像と音声の書庫｜棚の DVD とカセットが、スマホで演目ごとに見られる</h3>
-      <div class="vis">
-        <div class="txt">
-          <div class="ba">
-            <div class="before"><span class="m">前</span><span>日本舞踊の舞台の記録が DVD やカセットのまま棚にあり、再生機がないと見られない</span></div>
-            <div class="after"><span class="m">後</span><span>取り込んで演目ごとに並べた書庫。スマホから開いて、その場で再生できる。家族でも足していける作り</span></div>
-          </div>
-          <div class="flow">
-            <div><span>DVD・ビデオ・カセットを Mac に入れる</span></div>
-            <div><span>変換（HandBrake・ffmpeg）</span></div>
-            <div><span>題字から演目名の候補を読む</span></div>
-            <div><span>台帳に登録・R2 に置く</span></div>
-            <div><span>スマホで演目ごとに再生</span></div>
-          </div>
-          <div class="fact">
-            <ul>
-              <li>実績＝<b>台帳 408 件</b>（2026年10月20日時点）。9月に DVD 4 枚・台帳 24 件から始め、DVD・ビデオテープ・カセットの音声を順に取り込みました。</li>
-              <li>祖父の家に置いた Mac は、<b>DVD を入れるだけ</b>で 変換・配信・台帳への登録まで進みます。取り込みの道具は自分で新しい版に入れ替わり、失敗したら前の版に戻ります。</li>
-              <li>演目名は、映像の冒頭の題字から候補を読み取って台帳に入れます。確かでないものは空のまま残し、推定では埋めません。</li>
-              <li>配信は Cloudflare R2、画面は Cloudflare Pages。Google ドライブは配信用ではなく、再生が途中で止まるのを実機で確かめてから切り替えました。Worker を前に置き、途中から再生できる・送り込みと削除には鍵が要る・消したものを 30 日は戻せる、を持たせています。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="shots">
-          <figure class="shot">
-            <img src="assets/buyo-shoko.png" alt="書庫の画面。演目名・種別・長さ・日付・場所が並んだ一覧" loading="lazy" width="750" height="1200">
-            <figcaption>書庫の画面</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
-
-    <div class="card wide">
-      <span class="tag">受託・教室と演奏家向け</span>
-      <h3>発表会・演奏会の映像｜見せたい相手にだけ、リンク1本で届く</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>発表会の映像を DVD にして配る。全編に、ほかのご家庭の子どもも映っている</span></div>
-        <div class="after"><span class="m">後</span><span>曲ごとに区切って書庫に置き、出演者ごとのリンクから、その人の曲だけを見られる</span></div>
-      </div>
-      <div class="fact">
-        <ul>
-          <li>見せ方はリンク1本で<b>4種類</b>（持ち主／全部見せる／選んだ曲だけ／作品ページ）。ログインの操作はありません。</li>
-          <li>限られたリンクは、<b>切り出した1曲のファイルしか返しません</b>。時刻で隠すだけでは、早送りや通信の中身から全編が見えてしまうためです。</li>
-          <li>ほかのご家庭の子どもが映る書庫では、全編を渡すリンクを仕組みの側で作れないようにしています。既定はすべて非公開（検索に出さない）で、変換のときに撮影場所などの情報を消します。</li>
-          <li>1つの仕組み（Cloudflare の Worker・D1・R2）で何軒分でも配り、書庫を足すのは台帳1枚です。上の「映像と音声の書庫」と同じ考え方を、教室向けにまとめ直しました。</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="card wide visual">
-      <span class="tag">自社・試作中</span>
-      <h3>スポーツ指導の 3D 教材｜「どこの筋肉を使うか」が、3D の体に色で出る</h3>
-      <div class="vis">
-        <div class="txt">
-          <div class="ba">
-            <div class="before"><span class="m">前</span><span>素振りや打ち込みで使う筋肉は、言葉と実演でしか伝えられない</span></div>
-            <div class="after"><span class="m">後</span><span>3D の人体が動作を再生し、そのとき働く筋肉が色と濃淡で光る。指導者は自分で教材を作って書き出せる</span></div>
-          </div>
-          <div class="flow">
-            <div><span>公開されている解剖学のデータ（筋肉の形）</span></div>
-            <div><span>3D の素体に載せる</span></div>
-            <div><span>動作を局面ごとに作る</span></div>
-            <div><span>局面ごとに使う筋肉を色で指定</span></div>
-            <div><span>ブラウザで再生・教材を書き出し</span></div>
-          </div>
-          <div class="fact">
-            <ul>
-              <li>筋肉の形は、公開されている解剖学の 3D データ（BodyParts3D・CC BY 4.0）を使い、出典を画面に明記しています。素体は MakeHuman（CC0）。<b>18 群・33 筋</b>で持ち、うち 31 筋は実際の形のメッシュです。</li>
-              <li>ブラウザだけで動きます（three.js・アプリの入れ物なし）。教材は JSON で書き出し・読み込みでき、指導者どうしで共有できます。</li>
-              <li>いまは<b>教材 2 本</b>（正面素振り・面打ち）。指導者に見てもらい、色の実感と子どもへの伝わり方を確かめている段階です。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="shots">
-          <figure class="shot">
-            <img src="assets/kendo-3d.png" alt="3D の人体が 2 体並び、働いている筋肉が色で出ている画面" loading="lazy" width="1000" height="636">
-            <figcaption>動作の途中で、働く筋肉が色で出る</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/kendo-tsukuru.png" alt="教材を作る画面。関節の角度をスライダーで動かしている" loading="lazy" width="1000" height="636">
-            <figcaption>教材を作る画面</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="tag">家族のために・公開中</span>
-      <h3>年賀状｜住所録から裏面・宛名面まで、ブラウザ1つで作れる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>住所録・裏面のデザイン・宛名の印刷を、別々のソフトや手書きで用意する</span></div>
-        <div class="after"><span class="m">後</span><span>住所録・裏面・宛名面・封筒・のし紙を1つの画面で作り、印刷・PDF・画像に書き出す</span></div>
-      </div>
-      <p class="fact">
-        住所録・差出人・デザインは、<b>使う人の端末の中だけ</b>に保存する作りです（住所録をサーバーに置きません）。
-        端末を替えるときは、控えのファイルで移します。
-        家族や知り合いに、リンクを渡して使ってもらう形です。
-      </p>
-    </div>
-
-    <div class="card">
-      <span class="tag">受託・その場で使う道具</span>
-      <h3>幹事｜割り勘の計算と集金が、その場で終わる</h3>
-      <div class="ba">
-        <div class="before"><span class="m">前</span><span>手元の表計算で割り、参加者どうしで送金し合う</span></div>
-        <div class="after"><span class="m">後</span><span>スマホの1画面で割り、受け渡しは幹事にまとまる</span></div>
-      </div>
-      <p class="fact">
-        「先輩は多め・学生は少なめ」を係数で決められ、端数は100円単位に切り上げます。
-        元にした表計算と<b>2,639項目の数値が全一致</b>することを突き合わせて確認しました。
-        2026年8月、15人の会で実際に精算に使いました。
-      </p>
-      <p class="hours" data-case="nomikai" hidden></p>
-      <div class="try">
-        <a href="nomikai/">触ってみる</a>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<section>
-  <div class="sec-h"><span class="n">03</span><h2>進め方</h2></div>
+<section id="flow">
+  <div class="sec-h"><h2>進め方</h2></div>
   <p class="sec-lead">
     要件定義書を書いてもらう必要はありません。いまのやり方をそのまま話していただければ、こちらで形にします。
   </p>
-  <div class="flow">
-    <div>
-      <p class="n">STEP 1</p>
+  <ol class="steps">
+    <li>
       <h3>いまのやり方を聞く</h3>
       <p>誰が、いつ、何を見て、どこに書いているか。困っている順番も伺います。</p>
-    </div>
-    <div>
-      <p class="n">STEP 2</p>
+    </li>
+    <li>
       <h3>試作を触ってもらう</h3>
       <p>先に動くものをお出しします。画面を見ていただくと「そこは違う」が具体的に出ます。
         本番と同じ画面を、架空のデータで先に触っていただく形です。</p>
-    </div>
-    <div>
-      <p class="n">STEP 3</p>
+    </li>
+    <li>
       <h3>本番へ反映する</h3>
       <p>実際の業務のデータで動かして確かめてから切り替えます。使い方もその場でお渡しします。
         反映したら公開中の版の番号を突き合わせ、実データで確かめたうえで「反映しました」とお伝えします。</p>
-    </div>
-    <div>
-      <p class="n">STEP 4</p>
+    </li>
+    <li>
       <h3>毎月1回、まとめて改修を反映する</h3>
       <p>使ううちに出た要望は月に1度まとめて反映します。毎月アップデートが届く形です。
-        システム自身が異常を見つけて知らせる作りなので（05 参照）、壊れてから気づくことがありません。</p>
-    </div>
-  </div>
+        システム自身が異常を見つけて知らせる作りなので（「作るときに決めていること」をご覧ください）、壊れてから気づくことがありません。</p>
+    </li>
+  </ol>
   <p class="burden">
     <b>社長側の負担は、最初の打合せ1回と、試作を触る時間だけです。</b>
     資料づくり・仕様の文書化・社内での取りまとめをお願いすることはありません。
@@ -815,7 +825,7 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
 </section>
 
 <!-- ------------------------------------------------------------------
-     04 費用の節。
+     費用の節。
      相手や場面によって金額を出したくないことがあります。すぐ下の行にある
      data-show の中身を true から false に書き換えると、この節が丸ごと
      表示されなくなります（他はどこも直さなくて構いません）。
@@ -823,7 +833,7 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
        false … 費用の節を隠す
      ------------------------------------------------------------------ -->
 <section id="price" data-show="true">
-  <div class="sec-h"><span class="n">04</span><h2>費用</h2></div>
+  <div class="sec-h"><h2>費用</h2></div>
   <p class="sec-lead">
     <b>初期費用は0円</b>です（既存の型に収まる案件の場合）。型を外れる一点物は、初期費用を別途お見積りします。
     金額はすべて税込です。
@@ -838,18 +848,18 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
       <tbody>
         <tr>
           <th>ライト</th>
-          <td class="yen">5,500円</td><td class="yen">60,500円</td>
-          <td>月1時間</td><td>翌営業日</td><td>なし（月単位）</td>
+          <td class="yen" data-l="月額">5,500円</td><td class="yen" data-l="年一括">60,500円</td>
+          <td data-l="含む改修時間">月1時間</td><td data-l="返信の目安">翌営業日</td><td data-l="最低契約期間">なし（月単位）</td>
         </tr>
         <tr class="reco">
           <th>ベーシック</th>
-          <td class="yen">11,000円</td><td class="yen">121,000円</td>
-          <td>月2時間</td><td>翌営業日</td><td>12か月</td>
+          <td class="yen" data-l="月額">11,000円</td><td class="yen" data-l="年一括">121,000円</td>
+          <td data-l="含む改修時間">月2時間</td><td data-l="返信の目安">翌営業日</td><td data-l="最低契約期間">12か月</td>
         </tr>
         <tr>
           <th>スタンダード</th>
-          <td class="yen">33,000円</td><td class="yen">363,000円</td>
-          <td>月6時間</td><td>当日</td><td>12か月</td>
+          <td class="yen" data-l="月額">33,000円</td><td class="yen" data-l="年一括">363,000円</td>
+          <td data-l="含む改修時間">月6時間</td><td data-l="返信の目安">当日</td><td data-l="最低契約期間">12か月</td>
         </tr>
       </tbody>
     </table>
@@ -861,7 +871,7 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
 </section>
 
 <section id="policy">
-  <div class="sec-h"><span class="n">05</span><h2>作るときに決めていること</h2></div>
+  <div class="sec-h"><h2>作るときに決めていること</h2></div>
   <div class="think">
     <div>
       <h3>安く始められる形から考える</h3>
@@ -886,8 +896,8 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
   </div>
 </section>
 
-<section>
-  <div class="sec-h"><span class="n">06</span><h2>資料</h2></div>
+<section id="docs">
+  <div class="sec-h"><h2>資料</h2></div>
   <div class="docs">
     <a href="shiryo/技術構成資料.pdf">
       <p class="t">技術構成資料（PDF）</p>
@@ -917,11 +927,14 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
 (function () {
   'use strict';
 
-  /* ---------- 04 費用の表示・非表示 ---------- */
+  /* ---------- 費用の表示・非表示 ---------- */
   var price = document.getElementById('price');
-  if (price && price.getAttribute('data-show') === 'false') price.hidden = true;
+  if (price && price.getAttribute('data-show') === 'false') {
+    price.hidden = true;
+    document.getElementById('nav-price').hidden = true;
+  }
 
-  /* ---------- 02 削減できた時間（実測 or 推定） ---------- */
+  /* ---------- 削減できた時間（実測 or 推定） ---------- */
   var hourEls = document.querySelectorAll('.hours[data-case]');
   for (var i = 0; i < hourEls.length; i++) {
     var el = hourEls[i];
@@ -953,9 +966,9 @@ footer .deep{margin-bottom:10px;font-size:13.5px;color:var(--sumi-2)}
     }
   }
 
-  /* ---------- 01 計算機 ----------
+  /* ---------- 計算機 ----------
      ベーシックの年一括だけを比べる相手にしている（既定のプランのため）。
-     金額を変えるときは、下の PLAN_YEAR と04の表の両方を直すこと。 */
+     金額を変えるときは、下の PLAN_YEAR と「費用」の表の両方を直すこと。 */
   var PLAN_YEAR = 121000;
 
   var wage = document.getElementById('wage');

@@ -9,6 +9,7 @@
 </head>
 <body>
 <style>
+@font-face{font-family:"Midashi";src:url("../assets/midashi.woff") format("woff");font-weight:700;font-display:swap}
 /* ------------------------------------------------------------------
    配色。紙（かみ）＝背景、墨（すみ）＝文字、罫（けい）＝罫線、
    朱（しゅ）＝書き手の赤入れ、藍（あい）＝画面の操作案内。
@@ -17,14 +18,14 @@
    ダークは :root を丸ごと差し替えるだけにして、個々の指定は触らない。
    ------------------------------------------------------------------ */
 :root{
-  --kami:#fbfaf7;
+  --kami:#fcfcfb;
   --men:#ffffff;
-  --men-2:#f4f2ed;
-  --sumi:#1f2328;
-  --sumi-2:#5a6069;
-  --sumi-3:#8b9199;
-  --kei:#e3ded3;
-  --kei-2:#efebe3;
+  --men-2:#eff3f6;
+  --sumi:#1b2026;
+  --sumi-2:#4a535c;
+  --sumi-3:#66707a;
+  --kei:#d9dee2;
+  --kei-2:#e6eaed;
   --shu:#b3352b;
   --shu-usu:#f8eeec;
   --ai:#1d4e79;
@@ -49,9 +50,9 @@
   --moji-on-iro:#12161a;
 }
 :root[data-theme="light"]{
-  --kami:#fbfaf7; --men:#ffffff; --men-2:#f4f2ed;
-  --sumi:#1f2328; --sumi-2:#5a6069; --sumi-3:#8b9199;
-  --kei:#e3ded3; --kei-2:#efebe3;
+  --kami:#fcfcfb; --men:#ffffff; --men-2:#eff3f6;
+  --sumi:#1b2026; --sumi-2:#4a535c; --sumi-3:#66707a;
+  --kei:#d9dee2; --kei-2:#e6eaed;
   --shu:#b3352b; --shu-usu:#f8eeec;
   --ai:#1d4e79; --ai-usu:#eaf1f7;
   --midori:#1f6b4d; --kohaku:#a0680b; --murasaki:#5b3fa8;
@@ -69,7 +70,7 @@ body{
 }
 p{margin:0}
 h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.5}
-.mincho{font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"Noto Serif JP",serif}
+.mincho{font-family:"Midashi","Hiragino Sans","Yu Gothic",sans-serif;font-feature-settings:"palt";word-break:auto-phrase;overflow-wrap:anywhere}
 .tnum{font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--ai);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
@@ -109,7 +110,7 @@ h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.5}
 .toc button{
   appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;
   color:var(--sumi-2);white-space:nowrap;padding:6px 12px 6px 16px;position:relative;
-  display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;font-size:13.5px;
+  display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;font-size:13.5px;
 }
 .toc button:hover{color:var(--sumi)}
 .toc button .kan{font-size:11.5px;color:var(--sumi-3)}
