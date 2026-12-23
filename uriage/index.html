@@ -86,6 +86,26 @@
   th:first-child, td:first-child { text-align:left; font-weight:600; }
   thead th { font-size:12px; color:var(--sub); }
   td.plus { color:var(--in); font-weight:700; } td.minus { color:var(--out); font-weight:700; }
+  /* 今月の収支（2.3.1）＝5列のままだとスマホで事業名が1字ずつ縦に折れ、右へはみ出す。
+     狭い画面だけ「事業名の下に4つの数字」に組み替える（数字と計算は変えない） */
+  @media (max-width:560px) {
+    #paneSum table, #paneSum tbody { display:block; }
+    #paneSum thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    #paneSum tr { display:grid; grid-template-columns:1fr 1fr; gap:2px 18px; padding:12px 0; border-bottom:1px solid var(--line); }
+    #paneSum td { display:flex; justify-content:space-between; align-items:baseline; padding:2px 0; border:0; font-variant-numeric:tabular-nums; }
+    #paneSum td:first-child { grid-column:1/-1; font-size:15px; }
+    #paneSum td[colspan] { display:block; text-align:center; }
+    #paneSum td:nth-child(n+2)::before { color:var(--sub); font-size:12px; font-weight:400; white-space:nowrap; }
+    #paneSum td:nth-child(2)::before { content:'収入'; }
+    #paneSum td:nth-child(3)::before { content:'支出'; }
+    #paneSum td:nth-child(4)::before { content:'収支'; }
+    #paneSum td:nth-child(5)::before { content:'年度累計'; }
+  }
+  @media (max-width:359px) {
+    #paneSum tr { grid-template-columns:.85fr 1fr; column-gap:12px; }
+    #paneSum td { font-size:12.5px; }
+    #paneSum td:nth-child(n+2)::before { font-size:11px; }
+  }
   .hide { display:none !important; }
   .center { text-align:center; color:var(--sub); padding:20px 0; font-size:14px; }
 </style>
@@ -99,20 +119,6 @@
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
     font-size:15px;font-weight:700;text-align:center;
   }
-  @media (max-width:560px){
-    #paneSum table,#paneSum tbody{display:block}
-    #paneSum thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-    #paneSum tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
-    #paneSum td{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0;border:0;font-variant-numeric:tabular-nums}
-    #paneSum td:first-child{grid-column:1/-1;font-size:15px}
-    #paneSum td[colspan]{display:block;text-align:center}
-    #paneSum td:nth-child(n+2)::before{color:var(--sub);font-size:12px;font-weight:400;white-space:nowrap}
-    #paneSum td:nth-child(2)::before{content:'収入'}
-    #paneSum td:nth-child(3)::before{content:'支出'}
-    #paneSum td:nth-child(4)::before{content:'収支'}
-    #paneSum td:nth-child(5)::before{content:'年度累計'}
-  }
-  @media (max-width:359px){#paneSum tr{grid-template-columns:.85fr 1fr;column-gap:12px} #paneSum td{font-size:12.5px} #paneSum td:nth-child(n+2)::before{font-size:11px}}
 </style>
 </head>
 <body>
