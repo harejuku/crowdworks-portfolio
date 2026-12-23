@@ -46,7 +46,7 @@
   .chip.on { background:var(--key); color:#fff; border-color:var(--key); }
   .chip.in.on  { background:var(--in);  border-color:var(--in); }
   .chip.out.on { background:var(--out); border-color:var(--out); }
-  .chip.sm { padding:10px 6px; font-size:14px; min-height:42px; }
+  .chip.sm { padding:10px 6px; font-size:14px; min-height:44px; }
   input[type=text], input[type=date], input[type=password], input[type=tel], textarea {
     width:100%; padding:12px; border:1.5px solid var(--line); border-radius:10px;
     font-size:16px; font-family:inherit; background:#fff; color:var(--txt);
@@ -75,7 +75,7 @@
   /* 指で押せる大きさを確保する（小さいと「押せない」と言われる） */
   .rec button {
     padding:10px 12px; border:1.5px solid var(--line); background:#fff; border-radius:8px;
-    font-size:13px; font-weight:600; color:var(--out); min-height:40px; white-space:nowrap;
+    font-size:13px; font-weight:600; color:var(--out); min-height:44px; white-space:nowrap;
     cursor:pointer; -webkit-tap-highlight-color:rgba(0,0,0,.1);
   }
   /* 2段押しの2段目。ここで色が変わることが「もう一度押す」の合図になる */
@@ -99,6 +99,20 @@
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
     font-size:15px;font-weight:700;text-align:center;
   }
+  @media (max-width:560px){
+    #paneSum table,#paneSum tbody{display:block}
+    #paneSum thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #paneSum tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
+    #paneSum td{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0;border:0;font-variant-numeric:tabular-nums}
+    #paneSum td:first-child{grid-column:1/-1;font-size:15px}
+    #paneSum td[colspan]{display:block;text-align:center}
+    #paneSum td:nth-child(n+2)::before{color:var(--sub);font-size:12px;font-weight:400;white-space:nowrap}
+    #paneSum td:nth-child(2)::before{content:'収入'}
+    #paneSum td:nth-child(3)::before{content:'支出'}
+    #paneSum td:nth-child(4)::before{content:'収支'}
+    #paneSum td:nth-child(5)::before{content:'年度累計'}
+  }
+  @media (max-width:359px){#paneSum tr{grid-template-columns:.85fr 1fr;column-gap:12px} #paneSum td{font-size:12.5px} #paneSum td:nth-child(n+2)::before{font-size:11px}}
 </style>
 </head>
 <body>
@@ -202,7 +216,7 @@
 
 <script>
 // 読込中・読込番号 は写真の読み込み／縮小が非同期なため（→「レシート写真」・版 2.2）
-var 状態 = { 事業:'', 種別:'', 科目:'', 画像:null, 科目一覧:[], よく使う:{}, 送信中:false, 今日:'', 読込中:false, 読込番号:0 };
+var 状態 = { 事業:'', 種別:'', 科目:'', 画像:null, 科目一覧:[], よく使う:{}, 送信中:false, 今日:'', 読込中:false, 読込番号:0, 端末の日:'', 止めた日付:'', 受付:{ 番号:'', 中身:'' } };
 
 function $(id){ return document.getElementById(id); }
 function 表示(el, 出す){ el.classList.toggle('hide', !出す); }
@@ -237,6 +251,7 @@ function 組み立てる(d){
   状態.科目一覧 = d.科目 || [];
   状態.よく使う = d.よく使う || {};
   状態.今日 = (d.今日 || '').replace(/\//g, '-');
+  状態.端末の日 = 端末の今日();
   $('hizuke').value = 状態.今日;
   日付の色を塗る();
 
@@ -315,6 +330,37 @@ function 日付の色を塗る(){
   $('dToday').classList.toggle('on', v === 日付文字(0));
   $('dYest').classList.toggle('on', v === 日付文字(-1));
 }
+// 開いたまま翌日になると「今日」が前の日のままで、その日の売上が前日の日付で入る（2.3）。
+// 画面に戻ってきた時に、日が進んでいたら「今日」を進める。日付の欄は、前の「今日」のままだった時だけ合わせる
+// （自分で選んだ日付は変えない）。端末の時計は「何日進んだか」だけに使う。
+function 端末の今日(){
+  var d = new Date(), p = function(n){ return ('0' + n).slice(-2); };
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function 日が変わったか見る(){
+  var いま = 端末の今日();
+  if (!状態.今日 || !状態.端末の日 || いま === 状態.端末の日 || 状態.送信中) return;
+  var 日数 = Math.round((new Date(いま + 'T00:00:00') - new Date(状態.端末の日 + 'T00:00:00')) / 86400000);
+  状態.端末の日 = いま;
+  if (日数 <= 0) return;
+  var 前の今日 = 状態.今日;
+  状態.今日 = 日付文字(日数);
+  if ($('hizuke').value === 前の今日) {
+    // 打ちかけ・送って返事が来なかった分は【前の日の取引】＝日付を動かさず、そのままだと知らせる。
+    // （進めると前日の売上が翌日付で入り、送り直しの受付番号も変わって2行になる）
+    if ($('kingaku').value || $('torihiki').value || $('bikou').value || 状態.画像 || 状態.読込中 || 状態.受付.番号) {
+      状態.止めた日付 = 前の今日;   // この1件が入ったら今日へ進める（→ 登録する の成功時）
+      日付の色を塗る();
+      return 知らせる('日付は ' + 前の今日.slice(5).replace('-', '/') + ' のままです。今日の分なら「今日」を押してください', true);
+    }
+    $('hizuke').value = 状態.今日;
+    知らせる('日付を今日（' + 状態.今日.slice(5).replace('-', '/') + '）に進めました', false);
+  }
+  日付の色を塗る();
+}
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) 日が変わったか見る(); });
+window.addEventListener('pageshow', 日が変わったか見る);
+
 $('dToday').onclick = function(){ 日付をずらす(0); };
 $('dYest').onclick  = function(){ 日付をずらす(-1); };
 // カレンダーから直接選んだときも合わせる（昨日でも今日でもなければ両方消える）
@@ -382,6 +428,15 @@ function 写真を捨てる(){
 $('shashin').addEventListener('change', function(){ 写真を選んだ(this.files && this.files[0]); });
 
 // ---- 登録 ----
+// 受付番号＝同じ中身を送り直す間は同じ番号。返事だけ届かなかった時に押し直しても、サーバが二重に書かない（2.3）
+function 受付番号を決める(中身){
+  if (!状態.受付.番号 || 状態.受付.中身 !== 中身) {
+    var 字 = Date.now().toString(36);
+    while (字.length < 24) 字 += Math.floor(Math.random() * 36).toString(36);
+    状態.受付 = { 番号: 字, 中身: 中身 };
+  }
+  return 状態.受付.番号;
+}
 function 登録する(ボタン){
   if (状態.送信中) return;
   // 🚨 写真の縮小が終わる前に押されたら止める。ここを通すと**写真の無い行**が入り、
@@ -398,13 +453,25 @@ function 登録する(ボタン){
   var 私 = ボタン;
   var 終わり = function(){ 状態.送信中 = false; 私.disabled = false; 私.textContent = '登録する'; };
 
-  呼ぶ('登録', {
+  var 送る = {
     日付: $('hizuke').value.replace(/-/g, '/'),
     事業: 状態.事業, 科目: 状態.科目, 種別: 状態.種別, 金額: 金額,
-    取引先: $('torihiki').value, 備考: $('bikou').value, 画像: 状態.画像
-  }, function(d){
+    取引先: $('torihiki').value, 備考: $('bikou').value
+  };
+  // 写真は番号（読込番号）で見分ける＝選び直したら別の中身
+  送る.受付番号 = 受付番号を決める(JSON.stringify(送る) + '|' + (状態.画像 ? 状態.読込番号 : ''));
+  送る.画像 = 状態.画像;
+  呼ぶ('登録', 送る, function(d){
     終わり();
-    知らせる('✓ ' + 状態.事業 + '　' + 状態.科目 + '　' + 円(金額) + ' を登録しました', false);
+    状態.受付 = { 番号:'', 中身:'' };   // 入った＝次は同じ中身でも別の1件
+    var 進めた = '';
+    if (状態.止めた日付 && $('hizuke').value === 状態.止めた日付) {   // 前の日の打ちかけが入った＝次からは今日
+      $('hizuke').value = 状態.今日;
+      日付の色を塗る();
+      進めた = '。次の日付は今日（' + 状態.今日.slice(5).replace('-', '/') + '）です';
+    }
+    状態.止めた日付 = '';
+    知らせる('✓ ' + 状態.事業 + '　' + 状態.科目 + '　' + 円(金額) + ' を登録しました' + 進めた, false);
     直近を描く(d.直近 || []);
     // 日付と事業は残す（同じ日・同じ事業を続けて入れることが多い）
     $('kingaku').value = ''; $('torihiki').value = ''; $('bikou').value = '';
@@ -454,7 +521,7 @@ function 直近を描く(一覧){
       // 2回目：実行
       clearTimeout(待ち); 待ち = null;
       b.disabled = true; b.textContent = '…';
-      呼ぶ('取消', { 記録ID: r.記録ID }, function(d){
+      呼ぶ('取消', { 記録ID: r.記録ID, 見えていた内容: { 日付: r.日付, 収入: r.収入, 支出: r.支出 } }, function(d){
         知らせる('取り消しました', false);
         直近を描く(d.直近 || []);
       }, function(err){ もどす(); 知らせる(err, true); });

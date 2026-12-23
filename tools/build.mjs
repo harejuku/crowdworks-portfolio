@@ -124,6 +124,22 @@ const jobs = [
     forbid: LIVE_URL,
     title: 'さくら商店 売上入力（体験版）',
     scripts: ['fake-server.js'],
+    // 「今月の収支」の表（5列）が、幅390pxで事業名が1字ずつ縦に折れ、右へはみ出す（納品コードのまま）。
+    // 画面のコードは直さず、体験版の側でスマホ幅だけ「事業名の下に4つの数字」の形に組み替える
+    extraCss: `  @media (max-width:560px){
+    #paneSum table,#paneSum tbody{display:block}
+    #paneSum thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #paneSum tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
+    #paneSum td{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0;border:0;font-variant-numeric:tabular-nums}
+    #paneSum td:first-child{grid-column:1/-1;font-size:15px}
+    #paneSum td[colspan]{display:block;text-align:center}
+    #paneSum td:nth-child(n+2)::before{color:var(--sub);font-size:12px;font-weight:400;white-space:nowrap}
+    #paneSum td:nth-child(2)::before{content:'収入'}
+    #paneSum td:nth-child(3)::before{content:'支出'}
+    #paneSum td:nth-child(4)::before{content:'収支'}
+    #paneSum td:nth-child(5)::before{content:'年度累計'}
+  }
+  @media (max-width:359px){#paneSum tr{grid-template-columns:.85fr 1fr;column-gap:12px} #paneSum td{font-size:12.5px} #paneSum td:nth-child(n+2)::before{font-size:11px}}`,
     home: '../taiken/',
     note: 'これは<b>体験版</b>です。表示中の売上・仕入はすべて架空で、実在のお店にはつながっていません。',
     about: {
