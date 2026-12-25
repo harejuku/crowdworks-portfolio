@@ -104,7 +104,7 @@ export function installFetchShim(store: DemoStore, school: string) {
             taken.add(key);
             bookings.push({
               id: `gen${n++}`, school_id: school, account_id: acc.id, date, time: slot.time,
-              status: 'booked', source: 'fixed', created_at: new Date().toISOString(), cancelled_at: null,
+              status: 'booked', source: 'auto', created_at: new Date().toISOString(), cancelled_at: null,
             });
             result.inserted++;
           });

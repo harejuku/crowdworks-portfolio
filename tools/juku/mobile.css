@@ -39,4 +39,11 @@
 
   /* 週の表：名前を字の途中で折らずに、5 日分を画面の幅に収める */
   td.border.align-top { padding-inline: 4px; white-space: nowrap; }
+
+  /* 予約一覧の授業の行：1 段目に時刻と名前、2 段目に学年・札・「取消」。
+     詰めないと「本人・保護者の追加」の札の時だけ「取消」が 3 段目の左へ落ちる */
+  div.flex-wrap:has(> span.w-14 + span.w-40) { column-gap: 4px; }
+  div.flex-wrap > span.w-14 + span.w-40 { flex: 1 0 calc(100% - 64px); margin-left: 4px; }
+  div.flex-wrap:has(> span.w-14 + span.w-40) > span.flex-1 { display: none; }
+  div.flex-wrap:has(> span.w-14 + span.w-40) > button { margin-left: auto; margin-right: -12px; }
 }

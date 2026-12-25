@@ -411,6 +411,8 @@ export function buildSeed(): Tables {
     is_active: true, memo: '', created_at: iso(60),
   }));
 
+  /* 固定枠の曜日に入る予約は、その時刻の「固定枠」（auto）。ほかの日は「本人・保護者の追加」（manual）。
+     source は本番と同じ言葉にする。違う言葉だと札が英字のまま出て、固定枠の件数も0のままになる。 */
   const bookings: Row[] = [];
   for (let d = -6; d <= 13; d++) {
     const day = new Date(); day.setDate(day.getDate() + d);
@@ -420,11 +422,12 @@ export function buildSeed(): Tables {
       if (rand() > 0.42) return;
       const times = ['16:00', '17:00', '18:00', '19:00', '20:00'];
       const t = times[Math.floor(rand() * times.length)];
+      const kotei = booking_accounts[i].fixed_slots.find((f: any) => f.weekday === wd);
       bookings.push({
         id: `bk${bookings.length}`, school_id: SCHOOL, account_id: `ba${i}`,
-        date: ymd(day), time: t,
+        date: ymd(day), time: kotei ? kotei.time : t,
         status: (d < 0 && rand() < 0.12) ? 'cancelled' : 'booked',
-        source: i < 5 ? 'fixed' : 'self',
+        source: kotei ? 'auto' : 'manual',
         created_at: iso(Math.max(0, 20 - d)), cancelled_at: null,
       });
     });
