@@ -1,4 +1,4 @@
 :HL["/crowdworks-portfolio/juku/app/_next/static/css/f4cd10aa2d1faeb6.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"kdEmpKmLGgjxGVAYwStRr","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"BCily99z62cVHcIc5iQ7L","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

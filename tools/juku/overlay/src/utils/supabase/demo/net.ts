@@ -13,6 +13,7 @@
    ・/api/admin/kanken-override・/api/admin/eiken-override … 名簿で選ぶ検定の級（体験版には検定のコースが無い）
    ------------------------------------------------------------------ */
 import type { DemoStore } from './engine';
+import { holidaysOf } from './holidays';
 
 function json(body: any, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -73,7 +74,20 @@ export function installFetchShim(store: DemoStore, school: string) {
 
       const weekly = settings.weekly_hours || {};
       const special = settings.special_days || {};
-      const closures = (store.tables['booking_closures'] || []).filter((c) => c.school_id === school);
+      // 先に、その月の祝日を休講に登録する（本番と同じ。開校日にした祝日と、もう終日休講の日は足さない）。
+      // 下の「休講の日には作らない」が、祝日にもそのまま効く
+      const allClosures = store.tables['booking_closures'] || (store.tables['booking_closures'] = []);
+      const holidays = holidaysOf(year);
+      datesOfMonth(year, month).forEach((date) => {
+        if (!holidays[date] || special[date]) return;
+        if (allClosures.some((c) => c.school_id === school && c.date === date && c.time == null)) return;
+        allClosures.push({
+          id: `hol-${date}`, school_id: school, date, time: null,
+          reason: `祝日（${holidays[date]}）`, created_at: new Date().toISOString(),
+        });
+        result.holidays_registered++;
+      });
+      const closures = allClosures.filter((c) => c.school_id === school);
       const accounts = (store.tables['booking_accounts'] || [])
         .filter((a) => a.school_id === school && a.is_active);
       const bookings = store.tables['bookings'] || (store.tables['bookings'] = []);

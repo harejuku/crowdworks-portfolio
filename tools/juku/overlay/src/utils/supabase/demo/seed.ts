@@ -9,6 +9,7 @@
    ------------------------------------------------------------------ */
 import { ALL, EDO, CHIRI, KAGAKU, SUUGAKU, KOKUGO, EITANGO, type Q } from './questions';
 import type { Tables, Row } from './engine';
+import { holidayName, holidaysOf } from './holidays';
 // 世帯（ごきょうだい）は請求と地続きなので、請求側の架空データと同じ場所で持つ
 import { HOUSEHOLDS } from './sheets';
 
@@ -418,15 +419,18 @@ export function buildSeed(): Tables {
     const day = new Date(); day.setDate(day.getDate() + d);
     const wd = day.getDay();
     if (wd === 0 || wd === 6) continue;   // 土日は開けていない設定
+    const holiday = holidayName(ymd(day));
     STUDENTS.forEach((s, i) => {
       if (rand() > 0.42) return;
       const times = ['16:00', '17:00', '18:00', '19:00', '20:00'];
       const t = times[Math.floor(rand() * times.length)];
+      const cancelled = d < 0 && rand() < 0.12;
+      if (holiday) return;   // 祝日も開けない。乱数は先に引いてあるので、ほかの日の予約は変わらない
       const kotei = booking_accounts[i].fixed_slots.find((f: any) => f.weekday === wd);
       bookings.push({
         id: `bk${bookings.length}`, school_id: SCHOOL, account_id: `ba${i}`,
         date: ymd(day), time: kotei ? kotei.time : t,
-        status: (d < 0 && rand() < 0.12) ? 'cancelled' : 'booked',
+        status: cancelled ? 'cancelled' : 'booked',
         source: kotei ? 'auto' : 'manual',
         created_at: iso(Math.max(0, 20 - d)), cancelled_at: null,
       });
@@ -446,18 +450,27 @@ export function buildSeed(): Tables {
     created_at: iso(90), slot_capacities: {}, special_days: {},
   }];
 
-  const booking_closures: Row[] = [{
-    id: 'bc1', school_id: SCHOOL,
-    date: (() => { const d = new Date(); d.setDate(d.getDate() + 5); return ymd(d); })(),
-    time: null, reason: '教室点検のためお休み', created_at: iso(3),
-  }];
+  // 祝日は、その月の予約を作る時に休講へ登録される（net.ts）。先月と今月の分は登録済みにしておく。
+  // 翌月の分は、「翌月分を一括生成」を押すと入る
+  const now = new Date();
+  const tenken = ymd(daysAgo(-5));
+  const monthsFrom = ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const monthsTo = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  const booking_closures: Row[] = [
+    { id: 'bc1', school_id: SCHOOL, date: tenken, time: null, reason: '教室点検のためお休み', created_at: iso(3) },
+    ...Object.entries({ ...holidaysOf(now.getFullYear() - 1), ...holidaysOf(now.getFullYear()) })
+      .filter(([date]) => date >= monthsFrom && date <= monthsTo && date !== tenken)
+      .map(([date, name]) => ({
+        id: `hol-${date}`, school_id: SCHOOL, date, time: null, reason: `祝日（${name}）`, created_at: iso(30),
+      })),
+  ];
 
   /* ---------- 保護者面談と、体験・入塾前面談（2026-12-25 に体験版へ足した） ----------
-     予約管理の上のボタンから開く2枚の画面の中身。日付は、開いた日から数えた平日にする。
+     予約管理の上のボタンから開く2枚の画面の中身。日付は、開いた日から数えた平日（祝日と休講の日は飛ばす）。
      面談は授業（上の bookings は16〜20時の開始）と重ならない時刻に入れてある。 */
   const weekdayAfter = (n: number) => {
     const d = new Date(); d.setDate(d.getDate() + n);
-    while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1);
+    while (d.getDay() % 6 === 0 || holidayName(ymd(d)) || ymd(d) === tenken) d.setDate(d.getDate() + 1);
     return ymd(d);
   };
   const [near, far] = [weekdayAfter(2), weekdayAfter(8)];
