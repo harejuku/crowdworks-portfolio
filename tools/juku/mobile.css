@@ -2,7 +2,7 @@
 /* ------------------------------------------------------------------
    体験版だけのスマホ幅の直し（tools/juku/build-juku.mjs が globals.css の末尾に足す）。
    本番のコードには入らない。幅 640px 以下だけに効き、PC 幅の見た目は変えない
-   （いちばん下の「黒い知らせ」の高さだけは、PC 幅でも長い文がはみ出すので、どの幅でも効く）。
+   （いちばん下の「黒い知らせ」と「灰色の説明の箱」の高さだけは、どの幅でも効く。1 段の時は前と同じ高さ）。
    ------------------------------------------------------------------ */
 @media (max-width: 640px) {
   /* 管理画面の上の帯：校名・ログアウトを 1 段目、画面の切り替え（コース・予約…）を 2 段目に。
@@ -17,10 +17,19 @@
   header:has(> nav[aria-label="画面"]) > button:first-of-type { margin-left: auto; }
   header > nav[aria-label="画面"] { order: 3; flex: 1 1 100%; }
 
-  /* 節の見出しの行（「予約一覧」＋件数＋右端の操作）：見出しは折らず、行のほうを折り返す。
-     詰めると見出しが 1 字幅に縮み、1 字ずつ縦に並ぶ */
+  /* 節の見出しの行（「予約一覧」＋件数＋右端の操作）：入りきらなければ、行のほうを折り返す。
+     見出しは縮めない（詰めると 1 字幅に縮み、1 字ずつ縦に並ぶ）。
+     行の幅より長い見出しだけ 2 段にし、（ ）の説明の前で折る（印の kakko は build-juku.mjs が付ける）。
+     10px までの超えは右の余白に入れて 1 段のままにする（1 字だけ次の段に落ちるのを防ぐ） */
   section > div.flex.items-center.gap-2:first-child:has(> h2) { flex-wrap: wrap; }
-  section > div.flex.items-center.gap-2:first-child > h2 { white-space: nowrap; flex-shrink: 0; }
+  section > div.flex.items-center.gap-2:first-child > h2 { flex-shrink: 0; max-width: calc(100% + 10px); }
+  section > div.flex.items-center.gap-2:first-child > h2:not(:has(> .kakko)) { text-wrap: balance; }
+  h2 > span.kakko { display: inline-block; }
+
+  /* 名簿の検索の行：幅の決まった検索の欄と「クリア記録の修正」が 1 段に並ばず、ページごと横に広がる。
+     入りきらなければボタンを下の段へ送り、検索の欄を行の幅まで伸ばす */
+  section > div.flex > div.flex:has(> input.w-56 + button) { flex-wrap: wrap; max-width: 100%; }
+  section > div.flex > div.flex > input.w-56:has(+ button) { flex: 1 1 14rem; }
 
   /* 切り替えボタンの箱（仕分け・文字入力・計算 など）：はみ出さずに折り返す */
   div.inline-flex.items-center.gap-1.p-1.bg-gray-100.rounded-xl { flex-wrap: wrap; max-width: 100%; }
@@ -58,3 +67,7 @@
    字に合わせて枠を伸ばす。1 段の時は 44px のまま（見た目は変わらない） */
 div.fixed.bottom-6.z-110 > [role] { height: auto; min-height: 44px; padding-block: 8px; }
 div.fixed.bottom-6.z-110 > [role] > svg { flex-shrink: 0; }
+
+/* 灰色の説明の箱（「教室の端末では、…」など）：高さが 32px で止まっていて、文が 3 段になると字が上下へはみ出す。
+   字に合わせて箱を伸ばす。1 段の時は 32px のまま（見た目は変わらない） */
+div.inline-flex.h-8.px-3.rounded-xl.bg-gray-100.text-xs { height: auto; min-height: 32px; padding-block: 8px; }

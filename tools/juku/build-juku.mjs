@@ -232,6 +232,11 @@ kakikaeru('src/app/admin/_components/StudentKeyControls.tsx', [
 kakikaeru('src/app/admin/taiken/page.tsx', [
   [/（<code>npm run [^<]*<\/code> で開きます）/, ''],
 ]);
+// 節の題：（ ）の説明に印を付ける。スマホ幅で題が 2 段になる時に「（」の前で折るため（折り方は mobile.css）。
+// iPhone の Safari は、CSS の折り方の指定だけだと「（」を 1 段目の終わりに残す
+kakikaeru('src/components/admin/Section.tsx', [
+  ['>{title}</h2>', ">{typeof title === 'string' ? title.split(/(?=（)/).map((t, i) => (i ? <span key={i} className=\"kakko\">{t}</span> : t)) : title}</h2>"],
+]);
 
 /* ③-2 実名をつぶす。
    本番のコードには、入力例やプレースホルダの形で実在の人名・屋号が入っている

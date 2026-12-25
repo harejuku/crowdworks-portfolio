@@ -1,5 +1,5 @@
-:HL["/crowdworks-portfolio/juku/app/_next/static/css/4f1a43f9b45ca0c7.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/e8c2bcbfef303299.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"nokori","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"quiz","h":96,"c":"$Q2"}]]
-0:{"b":"gLpbZvnL7dRDxZNddG5Dp","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"u8Kjc8gRrkac65keGWKdS","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
