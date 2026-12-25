@@ -157,7 +157,8 @@ if (shiranaiData.length) {
 
 /* ③-0 スマホ幅（375px）の崩れを、体験版にだけ効く CSS で直す（2026-12-05）。
    本番の画面は塾生・先生が毎日使っているので変えず、tools/juku/mobile.css を
-   書き出し用の globals.css の末尾に足す。中身は 640px 以下だけに効く（PC 幅は変わらない）。 */
+   書き出し用の globals.css の末尾に足す。中身は 640px 以下だけに効く（PC 幅は変わらない。
+   例外は「黒い知らせ」の高さだけ＝mobile.css の末尾）。 */
 const GLOBALS = join(WORK, 'src/app/globals.css');
 if (!existsSync(GLOBALS)) {
   console.error('× src/app/globals.css がありません（スマホ幅の直しを入れられないので止めます）。');

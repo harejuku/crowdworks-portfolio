@@ -1,7 +1,8 @@
 
 /* ------------------------------------------------------------------
    体験版だけのスマホ幅の直し（tools/juku/build-juku.mjs が globals.css の末尾に足す）。
-   本番のコードには入らない。幅 640px 以下だけに効き、PC 幅の見た目は変えない。
+   本番のコードには入らない。幅 640px 以下だけに効き、PC 幅の見た目は変えない
+   （いちばん下の「黒い知らせ」の高さだけは、PC 幅でも長い文がはみ出すので、どの幅でも効く）。
    ------------------------------------------------------------------ */
 @media (max-width: 640px) {
   /* 管理画面の上の帯：校名・ログアウトを 1 段目、画面の切り替え（コース・予約…）を 2 段目に。
@@ -46,4 +47,14 @@
   div.flex-wrap > span.w-14 + span.w-40 { flex: 1 0 calc(100% - 64px); margin-left: 4px; }
   div.flex-wrap:has(> span.w-14 + span.w-40) > span.flex-1 { display: none; }
   div.flex-wrap:has(> span.w-14 + span.w-40) > button { margin-left: auto; margin-right: -12px; }
+
+  /* 下に出る黒い知らせ：幅が画面の半分に縮むので、画面の幅まで広げる。
+     字は語の途中で折らず、「 / 」や「。」の切れ目で折る */
+  div.fixed.bottom-6.z-110 { width: max-content; max-width: calc(100vw - 24px); }
+  div.fixed.bottom-6.z-110 > [role] > span { min-width: 0; max-width: none; word-break: keep-all; overflow-wrap: anywhere; }
 }
+
+/* 下に出る黒い知らせ：高さが 44px で止まっていて、文が 3 段になると字が枠の上下へはみ出す。
+   字に合わせて枠を伸ばす。1 段の時は 44px のまま（見た目は変わらない） */
+div.fixed.bottom-6.z-110 > [role] { height: auto; min-height: 44px; padding-block: 8px; }
+div.fixed.bottom-6.z-110 > [role] > svg { flex-shrink: 0; }
