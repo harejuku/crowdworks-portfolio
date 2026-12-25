@@ -449,6 +449,49 @@ export function buildSeed(): Tables {
     time: null, reason: '教室点検のためお休み', created_at: iso(3),
   }];
 
+  /* ---------- 保護者面談と、体験・入塾前面談（2026-12-25 に体験版へ足した） ----------
+     予約管理の上のボタンから開く2枚の画面の中身。日付は、開いた日から数えた平日にする。
+     面談は授業（上の bookings は16〜20時の開始）と重ならない時刻に入れてある。 */
+  const weekdayAfter = (n: number) => {
+    const d = new Date(); d.setDate(d.getDate() + n);
+    while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1);
+    return ymd(d);
+  };
+  const [near, far] = [weekdayAfter(2), weekdayAfter(8)];
+
+  const mendan_days: Row[] = [
+    { id: 'md1', school_id: SCHOOL, date: near, start_time: '15:00', end_time: '22:00',
+      closed_times: ['21:30'], lesson_ok_times: [], note: '夜の時間も開けています', created_at: iso(6) },
+    { id: 'md2', school_id: SCHOOL, date: far, start_time: '15:00', end_time: '20:00',
+      closed_times: [], lesson_ok_times: [], note: null, created_at: iso(6) },
+  ];
+  // 家庭の名前は請求（sheets.ts）と、生徒の名前は名簿とそろえる
+  const mendan_bookings: Row[] = [
+    { id: 'mb1', school_id: SCHOOL, date: near, time: '15:30', family_key: 'acc:ba0', family_label: '青井',
+      student_names: 'たいち', memo: '家での勉強の進め方を相談したいです。', source: 'parent' },
+    { id: 'mb2', school_id: SCHOOL, date: near, time: '21:00', family_key: 'hh:hh1', family_label: '海野',
+      student_names: 'みなと・そうた', memo: '兄の受験と、弟の部活との両立について', source: 'parent' },
+    { id: 'mb3', school_id: SCHOOL, date: far, time: '15:00', family_key: 'admin:1', family_label: '木下',
+      student_names: 'あかり', memo: null, source: 'admin' },
+  ].map((b, i) => ({ ...b, status: 'booked', created_at: iso(4 - i), cancelled_at: null }));
+
+  const demo_trial_slots: Row[] = [
+    { id: 1, kind: 'taiken', starts_at: `${near}T17:00:00+09:00`, duration_min: 60, capacity: 2, closed: false },
+    { id: 2, kind: 'mendan', starts_at: `${near}T19:30:00+09:00`, duration_min: 30, capacity: 1, closed: false },
+    { id: 3, kind: 'taiken', starts_at: `${far}T17:00:00+09:00`, duration_min: 60, capacity: 2, closed: false },
+    { id: 4, kind: 'mendan', starts_at: `${far}T19:30:00+09:00`, duration_min: 30, capacity: 1, closed: true },
+  ].map((s) => ({ ...s, note: null, created_at: iso(6) }));
+  const demo_trial_bookings: Row[] = [
+    { id: 1, slot_id: 1, kind: 'taiken', display_name: '柴田', grade: '中1', memo: '数学の文章題が苦手です。' },
+    { id: 2, slot_id: 2, kind: 'mendan', display_name: 'なかの', grade: '小6', memo: null },
+  ].map((b, i) => ({ ...b, status: 'booked', created_at: iso(3 - i), cancelled_at: null }));
+
+  /* ---------- 教室の端末（分析の「名簿」の上に並ぶ） ---------- */
+  const classroom_devices: Row[] = [1, 2].map((n) => ({
+    id: n, school_id: SCHOOL, label: `教室タブレット ${n}`, device_token: '',
+    registered_at: iso(40), revoked_at: null,
+  }));
+
   /* ---------- 紙のプリントの確認レーン ---------- */
   const paper_checks: Row[] = [
     { id: 1, school_id: SCHOOL, student_id: 'たいち', print_kind: 'normal', course_menu_id: 101,
@@ -494,6 +537,11 @@ export function buildSeed(): Tables {
     booking_accounts,
     booking_settings,
     booking_closures,
+    mendan_days,
+    mendan_bookings,
+    demo_trial_slots,
+    demo_trial_bookings,
+    classroom_devices,
     paper_checks,
     privacy_approvals,
     lesson_prep_checks: [],

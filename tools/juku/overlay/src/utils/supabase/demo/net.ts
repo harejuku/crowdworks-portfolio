@@ -7,9 +7,10 @@
    ・/api/booking/generate … 固定枠から1か月ぶんの予約を作る（体験版でも実際に作る）
    ・/api/booking/notify   … 予約が入ったことの通知（体験版では飛ばさない）
    ・/api/booking/calendar-sync … Googleカレンダーへの反映（体験版ではつながない）
-   ・/api/mendan/notify    … 面談の予約の通知（体験版では飛ばさない）
+   ・/api/mendan/notify・/api/trial/notify … 面談・体験の予約の通知（体験版では飛ばさない）
    ・/api/kanken-daily・/api/eiken-daily … 生徒ごとの「1日10字／20語」（体験版では作らない）
    ・/api/admin/range-diagnosis・/api/range-diagnosis … 「今日やること」の材料と、先生の固定
+   ・/api/admin/kanken-override・/api/admin/eiken-override … 名簿で選ぶ検定の級（体験版には検定のコースが無い）
    ------------------------------------------------------------------ */
 import type { DemoStore } from './engine';
 
@@ -119,9 +120,14 @@ export function installFetchShim(store: DemoStore, school: string) {
       return json({ ok: true, skipped: 'demo' });
     }
 
-    /* --- 面談の予約が入ったことの通知（2026-10 に本番へ追加） --- */
-    if (path.endsWith('/api/mendan/notify')) {
+    /* --- 面談・体験の予約が入ったことの通知（2026-10 に本番へ追加） --- */
+    if (path.endsWith('/api/mendan/notify') || path.endsWith('/api/trial/notify')) {
       return json({ ok: true, skipped: 'demo' });
+    }
+
+    /* --- 名簿で先生が選ぶ「いま進める級」。検定のコースを入れていないので、選べる級は無い（欄ごと出ない） --- */
+    if (path.endsWith('/api/admin/kanken-override') || path.endsWith('/api/admin/eiken-override')) {
+      return json({ ranks: [] });
     }
 
     /* --- 漢検・英検の「きみの1日10字／20語」（2026-10 に本番へ追加）。

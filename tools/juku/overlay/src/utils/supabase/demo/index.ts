@@ -13,6 +13,7 @@ import { makeFrom, type DemoStore, type Tables } from './engine';
 import { buildSeed, SCHOOL, SCHOOL_NAME, ME } from './seed';
 import { makeRpc } from './rpc';
 import { installFetchShim } from './net';
+import { installLinkShim } from './links';
 
 const KEY = 'ssdemo:juku';
 
@@ -126,6 +127,8 @@ export function createDemoClient() {
   const s = theStore();
   // 画面の一部が呼ぶ /api/… を、サーバー無しでも同じ答えが返るように横取りする
   installFetchShim(s, SCHOOL);
+  // 素のリンク（<a href="/…">）の行き先に、体験版の置き場を足す
+  installLinkShim();
   client = {
     from: makeFrom(s),
     rpc: makeRpc(s, { school: SCHOOL }),

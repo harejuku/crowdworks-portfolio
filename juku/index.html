@@ -92,6 +92,7 @@ var SCREENS = [
     src: 'app/admin/booking/',
     lead: '<b>毎週の固定枠と、生徒が自分で取る振替を1つの表で見る画面です。</b>'
         + '「当月分を一括生成」を押すと、固定枠から1か月ぶんの予約が実際に作られます（休講日は飛ばします）。'
+        + '上のボタンから、A4で刷れる週の表と、保護者面談・体験の予約の画面にも移れます。'
         + '<span class="tip">（Googleカレンダー連携は本番だけの機能です。押すと断りが出ます）</span>'
   },
   {
@@ -164,6 +165,8 @@ function resetInside() {
     w.localStorage.removeItem('admin_school_id');
     w.localStorage.removeItem('admin_school_name');
     w.localStorage.removeItem('demo_school_id');
+    w.localStorage.removeItem('demo_key');        // 入口の QR で入った時に覚える鍵
+    w.localStorage.removeItem('demo_classroom');  // 「この端末を教室の端末にする」の印
   } catch (e) { /* 読み込み前などは、次の再読込で作り直される */ }
 }
 

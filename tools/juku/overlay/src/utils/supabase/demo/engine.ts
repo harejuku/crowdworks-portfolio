@@ -34,6 +34,19 @@ const CONFLICT_KEYS: Record<string, string[]> = {
   course_group_items: ['group_id', 'course_id'],
 };
 
+/** 画面からは送らず、表のほうで入る列（本物はデータベースの既定値）。無いと、足した行が一覧に出てこない */
+const DEFAULTS: Record<string, Row> = {
+  bookings: { status: 'booked', cancelled_at: null },
+  mendan_days: { closed_times: [], lesson_ok_times: [], note: null },
+  mendan_bookings: { status: 'booked', memo: null, cancelled_at: null },
+  demo_trial_slots: { closed: false, note: null },
+};
+
+/** 同じ組み合わせを2回入れられない表のうち、画面が断りの文を出し分けている物 */
+const UNIQUE: Record<string, string[]> = {
+  mendan_days: ['school_id', 'date'],
+};
+
 type Filter = { kind: string; col: string; val: any };
 
 function norm(v: any): any {
@@ -178,11 +191,17 @@ class Query implements PromiseLike<any> {
   private run(): { data: any; error: any; count?: number } {
     try {
       if (this.mode === 'insert' || this.mode === 'upsert') {
-        const incoming = asArray(this.payload).map((r) => ({ ...r }));
+        const incoming = asArray(this.payload)
+          .map((r) => (this.mode === 'insert' ? { ...DEFAULTS[this.table], ...r } : { ...r }));
         const keys = (this.upsertOpts && this.upsertOpts.onConflict)
           ? String(this.upsertOpts.onConflict).split(',').map((s) => s.trim())
           : CONFLICT_KEYS[this.table] || [];
         const out: Row[] = [];
+
+        const uniq = this.mode === 'insert' ? UNIQUE[this.table] : undefined;
+        if (uniq && incoming.some((r) => this.rows().some((x) => uniq.every((k) => String(x[k]) === String(r[k]))))) {
+          return { data: null, error: { message: 'duplicate key value violates unique constraint', code: '23505' } };
+        }
 
         for (const r of incoming) {
           if (r.id == null && this.table !== 'course_menus') r.id = newId();

@@ -30,6 +30,18 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
   const mine = (t: string, studentId: string) =>
     T(t).filter((r) => r.school_id === session.school && r.student_id === studentId);
 
+  /** 本番の鍵・教室の印と同じ、16進32文字のでたらめ（この形でないと画面が覚えない） */
+  const hex32 = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => ('0' + b.toString(16)).slice(-2)).join('');
+  /* 生徒の入口の鍵を作る。体験版のデータは端末ごとに別々なので、QR を別のスマホで読んでも
+     同じ生徒に入れるよう、頭の2文字に名簿の番号（sd0〜sd7）を入れる（本番の鍵に、こういう意味は無い）。
+     見学者が足した生徒は番号が無い（ff）＝足した端末の中だけで引ける */
+  const issueKey = (r: Row): string => {
+    const seat = /^sd(\d+)$/.exec(String(r.id));
+    r.student_key = ('0' + (seat ? Number(seat[1]) : 255).toString(16)).slice(-2) + hex32().slice(2);
+    store.commit();
+    return r.student_key;
+  };
+
   const fns: Record<string, (a: any) => any> = {
 
     /* ---------- 入口 ---------- */
@@ -611,6 +623,57 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
     // 記録の数（どの紙の QR が何回開かれたか）。体験版では数えていない＝節ごと出さない
     staff_read_record_counts: () => null,
     admin_read_exam_student_units_subjects: () => ({ units: [], subjects: [] }),
+
+    /* ---------- 名簿の画面：入口の鍵と教室の端末（2026-12-25 に体験版へ足した） ---------- */
+    admin_read_student_key: (a) => {
+      const r = mine('student_directory', a.p_student_id)[0];
+      return r ? r.student_key || issueKey(r) : null;
+    },
+    admin_reissue_student_key: (a) => {
+      const r = mine('student_directory', a.p_student_id)[0];
+      return r ? issueKey(r) : null;
+    },
+    // 入口の QR（?k=鍵）で開いた時。この端末で鍵を作り直した生徒は、今の鍵でだけ入れる
+    student_read_key_login: (a) => {
+      const key = String(a.p_key || '');
+      const seat = `sd${parseInt(key.slice(0, 2), 16)}`;
+      return T('student_directory')
+        .filter((r) => (r.student_key ? r.student_key === key : r.id === seat))
+        .map((r) => ({ school_id: r.school_id, student_id: r.student_id }));
+    },
+    // 教室の端末で名前を入れた時に出る「テストの結果」。体験版にはテストの紙を入れていない
+    student_read_has_exam_results: () => false,
+
+    admin_list_classroom_devices: (a) =>
+      T('classroom_devices').map((d) => ({
+        id: d.id, label: d.label, registered_at: d.registered_at, revoked_at: d.revoked_at,
+        is_this: !!a.p_token && d.device_token === a.p_token,
+      })),
+    admin_register_classroom_device: (a) => {
+      const list = T('classroom_devices');
+      const token = hex32();
+      list.push({ id: nextId(list), school_id: session.school, label: String(a.p_label || '').slice(0, 40),
+                  device_token: token, registered_at: new Date().toISOString(), revoked_at: null });
+      store.commit();
+      return token;
+    },
+    admin_revoke_classroom_device: (a) => {
+      const hit = T('classroom_devices').filter((d) => !d.revoked_at
+        && (d.id === a.p_id || (!!a.p_token && d.device_token === a.p_token)));
+      hit.forEach((d) => { d.revoked_at = new Date().toISOString(); });
+      store.commit();
+      return hit.length;
+    },
+
+    // 体験・入塾前面談の予約を、先生の画面から取り消す
+    cancel_trial_booking: (a) => {
+      const b = T('demo_trial_bookings').filter((x) => x.id === a.p_id && x.status === 'booked')[0];
+      if (!b) return 'not_found';
+      b.status = 'cancelled';
+      b.cancelled_at = new Date().toISOString();
+      store.commit();
+      return 'ok';
+    },
 
     /* 保護者向けの画面は体験版に入れていないので、空で返す */
     get_household: () => null,

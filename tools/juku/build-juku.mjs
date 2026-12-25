@@ -16,8 +16,8 @@
        偽データベースが知らない関数が本番に増えていないかも、ここで確かめる
      ⑤書き出したものを juku/app/ へ置く
 
-   ④より前でコードには一切手を入れていない。本番を直したら、これを流し直すだけで
-   体験版も最新になる。
+   画面のコードは、③-1 で書き換える数か所と請求の画面のほかは本番のまま。本番を直したら、
+   これを流し直すだけで体験版も最新になる。
 
    本番のソースの場所は tools/sources.local.json の juku.repo に書く（公開しない）。
    ------------------------------------------------------------------ */
@@ -61,8 +61,6 @@ const DROP = [
   'src/app/booking',                  // 生徒が予約を取る画面（URLに合言葉が要るので後日）
   'src/app/admin/students',           // 生徒の名簿（2026-10 に追加）。保護者の連絡先を扱う画面で、
                                       // サーバーで組み立てる（force-dynamic）ので静的に書き出せない
-  'src/app/admin/booking/week',       // 授業枠の週の表（2026-10 に追加）。同上・サーバーで組み立てる。
-                                      // 予約管理から入口があるので、overlay に「何の画面か」だけの1枚を置く
   'src/app/admin/listening',          // リスニング音声の管理（2026-11 に追加）。サーバーで組み立てる（force-dynamic）
   'src/app/notes/[unit]',             // ノートの本の単元ページ（2026-11 に追加）。URL の単元名が毎回変わる
                                       // 画面で、静的に書き出せない（本棚 /notes と部品 _components は残す）
@@ -73,7 +71,7 @@ const DROP = [
   ...(sources.juku.dropExtra || []),
 ];
 
-/* 配信先のパス。next.config の basePath と、③-3 の画像パス補正で同じ値を使う */
+/* 配信先のパス。next.config の basePath と、③-3 の画像パス補正・素のリンクの行き先で同じ値を使う */
 const BASE = '/crowdworks-portfolio/juku/app';
 
 const WORK = join(tmpdir(), 'ss-portfolio-juku-build');
@@ -165,7 +163,7 @@ if (!existsSync(GLOBALS)) {
   console.error('× src/app/globals.css がありません（スマホ幅の直しを入れられないので止めます）。');
   process.exit(1);
 }
-/* 2026-12-06：hide-links.css も同じ所に足す＝生徒の画面の素の <a> のうち、basePath が付かず 404 になる入口を隠す */
+/* 2026-12-06：hide-links.css も同じ所に足す＝生徒の画面の入口のうち、体験版に中身を入れていない画面へのものを隠す */
 writeFileSync(GLOBALS, readFileSync(GLOBALS, 'utf8') + '\n' + readFileSync(join(HERE, 'mobile.css'), 'utf8')
   + '\n' + readFileSync(join(HERE, 'hide-links.css'), 'utf8'));
 
@@ -198,6 +196,41 @@ const COURSES = join(WORK, 'src/app/admin/_components/CoursesTab.tsx');
   }
   writeFileSync(COURSES, kept.join('\n'));
 }
+
+/* ③-1c 本番の画面のうち、サーバーか配信先のパスを当てにしている所だけを書き換える（2026-12-25）。
+   1か所ずつ見つかるはずなので、数が合わなければ（＝本番の形が変わっていれば）、ここで止める */
+function kakikaeru(file, pairs) {
+  let t = readFileSync(join(WORK, file), 'utf8');
+  pairs.forEach(([from, to]) => {
+    const parts = t.split(from);
+    if (parts.length !== 2) {
+      console.error(`× ${file} に「${String(from).slice(0, 60)}…」が ${parts.length - 1} か所あります（1 か所のはず）。本番の形が変わっていないか見てください。`);
+      process.exit(1);
+    }
+    t = parts.join(to);
+  });
+  writeFileSync(join(WORK, file), t);
+}
+// 週の表：本番はサーバーで組み立てる画面。見た目はそのまま、中身を読む1行だけを
+// ブラウザの中で組み立てる関数（overlay の demo/week.ts）に替え、ログインの確認は SchoolGuard に任せる
+kakikaeru('src/app/admin/booking/week/page.tsx', [
+  ["import { isAdminSession, sessionSchoolId } from '@/src/utils/supabase/adminGuard';\n", "'use client';\n"],
+  ["import { readWeekTable } from '@/src/utils/summary/server';", "import { useWeekTable } from '@/src/utils/supabase/demo/week';"],
+  ["export const dynamic = 'force-dynamic';\nexport const fetchCache = 'force-no-store';\n", ''],
+  [/export default async function WeekTablePage\(\) \{\n[\s\S]*?\n  const w = await readWeekTable\(\);\n/,
+    'export default function WeekTablePage() {\n  const w = useWeekTable();\n'],
+]);
+// 名簿の「入口の QR」：スマホで読むと、体験版の生徒の画面が開くようにする
+kakikaeru('src/app/admin/_components/StudentKeyControls.tsx', [
+  ['${window.location.origin}/quiz?k=', '${window.location.origin}' + BASE + '/quiz/?k='],
+  // 塾の中の手順の覚え書き（見学する人には意味が通らない）
+  ['LINE の欄は Claude が入れ直します。', ''],
+  ['（LINE の欄の入れ直しは Claude に一言）', ''],
+]);
+// 体験・入塾前面談：受付の開け閉めに使うコマンドの名前も、同じ理由で外す
+kakikaeru('src/app/admin/taiken/page.tsx', [
+  [/（<code>npm run [^<]*<\/code> で開きます）/, ''],
+]);
 
 /* ③-2 実名をつぶす。
    本番のコードには、入力例やプレースホルダの形で実在の人名・屋号が入っている
@@ -272,6 +305,8 @@ execSync('npx next build --webpack', {
     // 体験版はここにつながない。画像のURLを組み立てるのに使うだけ
     NEXT_PUBLIC_SUPABASE_URL: '',
     NEXT_PUBLIC_SUPABASE_ANON_KEY: 'demo',
+    // 素のリンクの行き先に足す、配信先のパス（overlay の demo/links.ts が読む）
+    NEXT_PUBLIC_DEMO_BASE: BASE,
   },
 });
 
@@ -282,17 +317,15 @@ tashikameru(join(WORK, 'out'), BASE, HONMONO);
    次のコースの鍵も開かなくなっていた。増えたら止めるので、rpc.ts・net.ts に同じ形の答えを足すか、
    体験版で押せない所の物なら、ここに足す。 */
 const TSUKAWANAI = [
-  // 生徒ごとの鍵と教室の端末の登録（体験版は鍵なしで入る）
-  'student_claim_key', 'student_read_key_login', 'admin_read_student_key', 'admin_reissue_student_key',
-  'admin_list_classroom_devices', 'admin_register_classroom_device', 'admin_revoke_classroom_device',
+  // 名前を入れて入った端末に、裏で鍵を覚えさせる物（体験版は名前だけで入れるので要らない）
+  'student_claim_key',
   // 中身を入れていない画面の、その先の操作（テストの結果・ノートの本・覚える物・単語・検定の診断・テストの分析）
-  'student_read_exam_ranges', 'student_read_exam_results', 'student_read_has_exam_results',
+  'student_read_exam_ranges', 'student_read_exam_results',
   'get_note_page', 'student_write_note_recall', 'student_write_must_mark', 'student_write_must_progress',
   'student_write_word_progress', '/api/kanken-diagnostic', '/api/eiken-diagnostic',
-  '/api/admin/kanken-override', '/api/admin/eiken-override',
   '/api/admin/exam-item-sources', '/api/admin/exam-paper-images', '/api/admin/unit-papers',
-  // 体験授業の予約・運営者の画面（どちらも体験版の入口から行けない）
-  'list_trial_slots', 'book_trial', 'cancel_trial_booking', '/api/trial/notify',
+  // 保護者が体験授業を予約する画面・運営者の画面（どちらも体験版の入口から行けない）
+  'list_trial_slots', 'book_trial',
   'super_admin_bulk_edit_question_tags', 'super_admin_sort_master_tags',
 ];
 {

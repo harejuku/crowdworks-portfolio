@@ -1,5 +1,5 @@
-:HL["/crowdworks-portfolio/juku/app/_next/static/css/64164c02848c68c8.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/9e91596239a8c329.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"booking","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"admin","h":96,"c":"$Q2"}]]
-0:{"b":"yqA0pcY5Iz1AMTG8S5_pP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"fPJr9lUoM1pnXYlWjlwOu","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

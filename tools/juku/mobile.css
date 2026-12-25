@@ -29,4 +29,14 @@
   div.flex-col:has(> div.flex-row > input[type="date"]) { min-width: 0; max-width: 100%; }
   .flex-row:has(> input[type="date"]) { flex-wrap: wrap; row-gap: 8px; }
   .flex-row > input[type="date"] { flex: 0 0 auto; max-width: 100%; }
+
+  /* 予約一覧に混ざる面談・体験の行：1 段のままだと、右端の「面談の画面へ」が切れて押せない */
+  div.flex:has(> a[href*="/admin/mendan"]), div.flex:has(> a[href*="/admin/taiken"]) { flex-wrap: wrap; }
+
+  /* 保護者面談の枠（2 列）：「閉じる」「塾側で入れる」を字の途中で折らず、入りきらなければ下の段へ */
+  span.flex:has(> button.underline) { flex-wrap: wrap; }
+  span.flex > button.underline { white-space: nowrap; }
+
+  /* 週の表：名前を字の途中で折らずに、5 日分を画面の幅に収める */
+  td.border.align-top { padding-inline: 4px; white-space: nowrap; }
 }
