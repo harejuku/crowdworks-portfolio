@@ -29,7 +29,10 @@ const collect = (v) => {
   else if (v && typeof v === 'object') Object.values(v).forEach(collect);
 };
 collect(conf);
-const needles = [...new Set(pairs.map(([f]) => f).filter((f) => f && f.length >= 3))];
+/* 英数字は 3 文字以上（2 文字だと、ただのコードにも当たる）。日本語は 2 文字から見る
+   （名字や、学校の略称がこの長さ。3 文字以上だけを見ていて、2026-12-25 に学校の略称を見落としていた）。 */
+const nihongo = (s) => /[^\x00-\x7f]/.test(s);
+const needles = [...new Set(pairs.map(([f]) => f).filter((f) => f && f.length >= (nihongo(f) ? 2 : 3)))];
 if (needles.length === 0) { console.error('× 置き換え表が空です。'); process.exit(1); }
 
 /* これから公開されうるファイル＝「追跡済み」＋「未追跡だが .gitignore で除外されていない」。
@@ -59,7 +62,9 @@ for (const f of files) {
   for (const n of needles) {
     // 日本語は latin1 で読むと化けるので、UTF-8 のバイト列としても照合する
     const asBytes = Buffer.from(n, 'utf8').toString('latin1');
-    if (lower.includes(n.toLowerCase()) || text.includes(asBytes)) {
+    // URL の中では %E3%81… の形になる（地図や検索のリンク）
+    const asUrl = nihongo(n) ? encodeURIComponent(n).toLowerCase() : null;
+    if (lower.includes(n.toLowerCase()) || text.includes(asBytes) || (asUrl && lower.includes(asUrl))) {
       hits.push([f.replace(ROOT + '/', ''), n]);
     }
   }

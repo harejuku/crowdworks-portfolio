@@ -4,13 +4,16 @@
      node tools/juku/build-juku.mjs
 
    手順：
-     ①本番のソースを丸ごと一時フォルダへコピーする
+     ①本番に出ている版（origin/main）のコミット済みのソースを、一時フォルダへ取り出す
+       （ほかの版で作る時は JUKU_REF=<コミット> node tools/juku/build-juku.mjs）
      ②サーバーが要る画面（請求・給与・保護者向け・API）を外す
        （体験版はサーバーの無い静的なページなので、そのままでは書き出せない）
      ③overlay/ の中身を上書きする。中身は「Supabaseにつなぐ1ファイル」の差し替えと、
        ブラウザの中で動く偽データベース一式。塾のアイコン（src/app の icon.png・
-       apple-icon.png・favicon.ico）も、架空校「そら塾」のマーク（public/demo/logo.svg と同じ絵）に差し替える
-     ④next build（output:'export'）で静的なページに書き出す
+       apple-icon.png・favicon.ico）も、架空校「そら塾」のマーク（tools/juku/e/moto/logo.svg と同じ絵）に差し替える。
+       そのあと実名を置き換え、塾のホームページだけの後始末をする（hp.mjs）
+     ④next build（output:'export'）で静的なページに書き出し、ホームページの絵の欠けと本物の声の残りを確かめる
+       偽データベースが知らない関数が本番に増えていないかも、ここで確かめる
      ⑤書き出したものを juku/app/ へ置く
 
    ④より前でコードには一切手を入れていない。本番を直したら、これを流し直すだけで
@@ -23,6 +26,7 @@ import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { naosu, tashikameru } from './hp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
@@ -75,14 +79,17 @@ const BASE = '/crowdworks-portfolio/juku/app';
 const WORK = join(tmpdir(), 'ss-portfolio-juku-build');
 const OUT = join(ROOT, 'juku', 'app');
 
-console.log('① 本番のソースをコピー…');
+/* ①本番に出ている版だけを取り出す（2026-12-25）。
+   前は作業フォルダを丸ごと写していた。それだと、ほかの作業の途中（未コミット）の画面まで
+   公開されてしまう。git に入っている物だけなので、.env*（本番の鍵）は元から来ない。
+   画面の書き出しに要るフォルダだけにする（記録・データ・取り込みの道具は一時フォルダにも置かない）。 */
+const REF = process.env.JUKU_REF || 'origin/main';
+const TORU = ['src', 'packages', 'public', 'package.json', 'tsconfig.json', 'postcss.config.js', 'tailwind.config.ts'];
+const git = (args) => execSync(`git -C '${REPO}' ${args}`, { encoding: 'utf8' }).trim();
+console.log(`① 本番のソースを取り出す…（${REF}＝${git(`log -1 --format='%h %cd' --date=format:'%Y-%m-%d %H:%M' ${REF}`)}）`);
 rmSync(WORK, { recursive: true, force: true });
 mkdirSync(WORK, { recursive: true });
-cpSync(REPO, WORK, {
-  recursive: true,
-  // .env* は持ち込まない（本番の鍵が一時フォルダに残るうえ、NEXT_PUBLIC_ の付く値は書き出しに埋まる）
-  filter: (src) => !/(^|\/)(node_modules|\.git|\.next|out|\.claude|\.env[^/]*)(\/|$)/.test(src.replace(REPO, '')),
-});
+execSync(`set -o pipefail; git -C '${REPO}' archive --format=tar ${REF} -- ${TORU.join(' ')} | tar -x -C '${WORK}'`, { shell: '/bin/bash', stdio: 'inherit' });
 // node_modules はコピーせず、本番のものを見に行かせる（コピーすると数分かかる）。
 // ただし丸ごとの symlink にはしない（2026-10-21）。本番は 2026-09 に画面の部品を
 // packages/*（npm workspaces・名前は @<スコープ>/quiz-core など）へ切り出しており、
@@ -112,13 +119,14 @@ readdirSync(join(REPO, 'node_modules')).forEach((name) => {
 });
 
 console.log('② サーバーが要る画面と、実在の塾の素材を外す…');
-DROP.forEach((p) => rmSync(join(WORK, p), { recursive: true, force: true }));
 /* 外した画面のうち、ほかの画面が部品として読む「_」始まりのフォルダ（Next では URL にならない）は戻す。
    2026-12-05：生徒の画面のテスト結果（quiz/tests）が保護者向けの部品を読むようになり、無いとビルドが落ちた */
 const KEEP_PARTS = ['src/app/parent/[token]/_components'];
-KEEP_PARTS.forEach((p) => {
-  if (existsSync(join(REPO, p))) cpSync(join(REPO, p), join(WORK, p), { recursive: true });
-});
+const AZUKARI = join(WORK, '.azukari');
+KEEP_PARTS.forEach((p, i) => { if (existsSync(join(WORK, p))) cpSync(join(WORK, p), join(AZUKARI, String(i)), { recursive: true }); });
+DROP.forEach((p) => rmSync(join(WORK, p), { recursive: true, force: true }));
+KEEP_PARTS.forEach((p, i) => { if (existsSync(join(AZUKARI, String(i)))) cpSync(join(AZUKARI, String(i)), join(WORK, p), { recursive: true }); });
+rmSync(AZUKARI, { recursive: true, force: true });
 // google◯◯.html（検索エンジンの所有権確認）は名前が変わりうるので、名前で拾って消す
 readdirSync(join(WORK, 'public'))
   .filter((f) => /^google[0-9a-f]+\.html$/.test(f))
@@ -139,6 +147,15 @@ if (existsSync(join(WORK, 'src/app', HP_ROUTE))) {
 
 console.log('③ 偽データベースを上書き…');
 cpSync(join(HERE, 'overlay'), WORK, { recursive: true });
+/* 本番のコードに同梱されているデータ（src/data）は、塾の中の物がそのまま入る＝overlay に空の表がある物だけを通す（2026-12-25）。
+   unitPapers.json は、塾の紙の名前と置き場の一覧だった */
+const DATA = join(WORK, 'src/data');
+const shiranaiData = existsSync(DATA) ? readdirSync(DATA).filter((f) => !existsSync(join(HERE, 'overlay/src/data', f))) : [];
+if (shiranaiData.length) {
+  console.error(`× 本番の src/data に、知らないデータがあります：${shiranaiData.join('・')}`);
+  console.error('  公開される JavaScript にそのまま入ります。tools/juku/overlay/src/data/ に、同じ形の空の表か架空の中身を置いてください。');
+  process.exit(1);
+}
 
 /* ③-0 スマホ幅（375px）の崩れを、体験版にだけ効く CSS で直す（2026-12-05）。
    本番の画面は塾生・先生が毎日使っているので変えず、tools/juku/mobile.css を
@@ -167,6 +184,19 @@ if (existsSync(HEADER)) {
   const kept = lines.filter((l) => !gone.some((r) => l.includes(`href: '${r}'`)));
   console.log(`   管理画面の帯から ${lines.length - kept.length} 件の行き先を外しました`);
   writeFileSync(HEADER, kept.join('\n'));
+}
+
+/* ③-1b 教材づくりの「この単元の紙」（塾の紙の PDF を開くボタン）を外す（2026-12-25）。
+   体験版には紙も、開く窓口（/api）も無い。中身の一覧は、上の src/data の空の表に差し替えてある */
+const COURSES = join(WORK, 'src/app/admin/_components/CoursesTab.tsx');
+{
+  const lines = readFileSync(COURSES, 'utf8').split('\n');
+  const kept = lines.filter((l) => !/>この単元の紙<\/Button>\s*$/.test(l) && !/<UnitPapers courseId=.*<\/div>}\s*$/.test(l));
+  if (lines.length - kept.length !== 2) {
+    console.error(`× 「この単元の紙」のボタンと中身が見つかりません（${lines.length - kept.length} 行・2 行のはず）。本番の形が変わっていないか見てください。`);
+    process.exit(1);
+  }
+  writeFileSync(COURSES, kept.join('\n'));
 }
 
 /* ③-2 実名をつぶす。
@@ -215,40 +245,8 @@ scrub(join(WORK, 'src'));
 // 画面の部品（packages/）も同じ表で置き換える。ここを通さないと、部品の中の文言が素のまま出る
 if (existsSync(join(WORK, 'packages'))) scrub(join(WORK, 'packages'));
 
-/* ③-3 塾HPだけの後始末。
-
-   (1) next/image は unoptimized のとき basePath を付けてくれないので、画像の src だけ
-       配信先のパスを手で補う。Link の href は next 側が付けるので触らない。
-   (2) 人物写真はフリー素材（ぱくたそ）。規約上、人物素材をサンプル・デモに使うには
-       「架空である注釈」が要る。素材のクレジットと合わせてフッターに出す。 */
-const HP = join(WORK, 'src/app/demo/page.tsx');
-if (existsSync(HP)) {
-  let hp = readFileSync(HP, 'utf8');
-  hp = hp.split('src="/demo/').join(`src="${BASE}/demo/`);
-
-  const COPY = '&copy; 2026 Sora Juku. All rights reserved.</p>';
-  if (!hp.includes(COPY)) {
-    console.error('× 塾HPのフッターが見つかりません（注釈を入れられないので止めます）。');
-    process.exit(1);
-  }
-  hp = hp.split(COPY).join(COPY + `
-         <p className="text-[10px] leading-relaxed text-gray-500 mt-3 max-w-lg mx-auto">
-           これはホームページ制作の<b>サンプル</b>です。塾名・人物・経歴・所在地・電話番号はすべて架空で、実在の塾ではありません。<br/>
-           掲載している写真はフリー素材サイト「ぱくたそ」（https://www.pakutaso.com）の素材を使用しています。
-         </p>`);
-  writeFileSync(HP, hp);
-}
-// (1) の続き：塾HPの配下のページ（公式LINEの入口 /line など・2026-10-26 に追加）も、画像の src に配信先のパスを補う
-const HP_DIR = join(WORK, 'src/app/demo');
-if (existsSync(HP_DIR)) {
-  for (const name of readdirSync(HP_DIR)) {
-    const sub = join(HP_DIR, name, 'page.tsx');
-    if (!existsSync(sub)) continue;
-    const before = readFileSync(sub, 'utf8');
-    const after = before.split('src="/demo/').join(`src="${BASE}/demo/`);
-    if (after !== before) writeFileSync(sub, after);
-  }
-}
+/* ③-3 塾HPだけの後始末（絵のパス・架空である注釈・利用者の声の差し替え）。中身は hp.mjs */
+const HONMONO = naosu(WORK, BASE);
 
 writeFileSync(join(WORK, 'next.config.mjs'), `/** 体験版だけの設定（tools/juku/build-juku.mjs が作っています） */
 const nextConfig = {
@@ -276,6 +274,47 @@ execSync('npx next build --webpack', {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: 'demo',
   },
 });
+
+tashikameru(join(WORK, 'out'), BASE, HONMONO);
+
+/* ④-2 偽データベース（overlay の rpc.ts・net.ts）が知らない関数と窓口が、本番に増えていないか（2026-12-25）。
+   本番で「結果の保存」が別の関数に変わった時、体験版は見た目が同じまま、最後まで解いても記録が残らず
+   次のコースの鍵も開かなくなっていた。増えたら止めるので、rpc.ts・net.ts に同じ形の答えを足すか、
+   体験版で押せない所の物なら、ここに足す。 */
+const TSUKAWANAI = [
+  // 生徒ごとの鍵と教室の端末の登録（体験版は鍵なしで入る）
+  'student_claim_key', 'student_read_key_login', 'admin_read_student_key', 'admin_reissue_student_key',
+  'admin_list_classroom_devices', 'admin_register_classroom_device', 'admin_revoke_classroom_device',
+  // 中身を入れていない画面の、その先の操作（テストの結果・ノートの本・覚える物・単語・検定の診断・テストの分析）
+  'student_read_exam_ranges', 'student_read_exam_results', 'student_read_has_exam_results',
+  'get_note_page', 'student_write_note_recall', 'student_write_must_mark', 'student_write_must_progress',
+  'student_write_word_progress', '/api/kanken-diagnostic', '/api/eiken-diagnostic',
+  '/api/admin/kanken-override', '/api/admin/eiken-override',
+  '/api/admin/exam-item-sources', '/api/admin/exam-paper-images', '/api/admin/unit-papers',
+  // 体験授業の予約・運営者の画面（どちらも体験版の入口から行けない）
+  'list_trial_slots', 'book_trial', 'cancel_trial_booking', '/api/trial/notify',
+  'super_admin_bulk_edit_question_tags', 'super_admin_sort_master_tags',
+];
+{
+  const DEMO = join(HERE, 'overlay/src/utils/supabase/demo');
+  const rpc = readFileSync(join(DEMO, 'rpc.ts'), 'utf8'), net = readFileSync(join(DEMO, 'net.ts'), 'utf8');
+  const shitteru = new Set([...TSUKAWANAI, ...[...rpc.matchAll(/^    ([a-z_0-9]+): \(/gm)].map((m) => m[1]), ...(net.match(/\/api\/[a-z/-]*[a-z]/g) || [])]);
+  const yobu = new Set();
+  const miru = (dir) => readdirSync(dir).forEach((f) => {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) return miru(p);
+    if (!f.endsWith('.js')) return;
+    const t = readFileSync(p, 'utf8');
+    for (const m of t.matchAll(/\.rpc\(["'`]([a-z_0-9]+)["'`]|["'`](\/api\/[a-z/-]*[a-z])/g)) yobu.add(m[1] || m[2]);
+  });
+  miru(join(WORK, 'out', '_next'));
+  const shiranai = [...yobu].filter((n) => !shitteru.has(n)).sort();
+  if (!yobu.has('student_read_login') || shiranai.length) {
+    console.error(shiranai.length ? `× 偽データベースが知らない関数・窓口があります：${shiranai.join('・')}` : '× 書き出した JS から関数の名前が読めません。');
+    process.exit(1);
+  }
+  console.log(`   偽データベース：画面が呼ぶ関数と窓口 ${yobu.size} 個を全部知っています`);
+}
 
 console.log('⑤ juku/app/ へ配置…');
 rmSync(OUT, { recursive: true, force: true });

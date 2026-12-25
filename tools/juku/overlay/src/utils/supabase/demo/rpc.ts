@@ -532,6 +532,86 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
     admin_read_range_candidates: () => [],
     admin_read_range_history: () => [],
 
+    /* ---------- 2026-12 に本番で増えた関数（2026-12-25 に体験版へ足した） ----------
+       結果の保存が 3 つの関数から 1 つ（student_write_play_result）にまとまった。
+       無いと、クイズを最後まで解いても結果が残らず、次のコースの鍵も開かない。
+       ほかは、無いと画面に「読めませんでした」が出るか、コンソールに「rpc error」が並ぶ。
+       本番に関数が増えて、ここに無い時は、build-juku.mjs の ④-2 が名前を出して止まる。 */
+
+    // 1 回ぶんの結果（記録・進み・順位）をまとめて受け取る。同じ印の 2 回目は数えずに、今の進みだけ返す
+    student_write_play_result: (a) => {
+      const sid = a.p_student_id;
+      const mode = String(a.p_subject_mode || '').trim();
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(String(a.p_play_id || '')) || !mode) return { status: 'bad_input' };
+      if (!mine('student_directory', sid).length) return { status: 'not_found' };
+      const m = mode.match(/^dyn_(\d{1,9})$/);
+      const cid = m ? Number(m[1]) : null;
+      const win = a.p_is_win === true, mastery = a.p_is_mastery === true;
+
+      const list = T('exam_results');
+      if (mine('exam_results', sid).some((r) => r.client_play_id === a.p_play_id)) {
+        const p = mine('student_progress', sid).filter((r) => Number(r.course_menu_id) === cid)[0];
+        return { status: 'dup', ranking: null,
+                 progress: p ? { clears_since_unlock: p.clears_since_unlock || 0, cleared: !!p.is_cleared } : null };
+      }
+      // 送り直しで遅れて届いた分は、解いた時刻で残す（1 分以内のずれは今の時刻）
+      const ago = Number(a.p_ago_ms) > 60000 ? Number(a.p_ago_ms) : 0;
+      list.push({ id: nextId(list), school_id: session.school, student_id: sid, subject_mode: mode,
+                  clear_time: a.p_clear_time, miss_count: a.p_miss_count, is_cleared: win,
+                  created_at: new Date(Date.now() - ago).toISOString(),
+                  wrong_details: a.p_wrong_details || [], client_play_id: a.p_play_id });
+      store.commit();
+
+      const progress = cid === null ? null : fns.student_write_progress({
+        p_student_id: sid, p_course_menu_id: cid, p_win: win, p_final_time: a.p_clear_time,
+        p_final_miss: a.p_miss_count, p_is_mastery: mastery, p_played_count: a.p_played_count || 0 });
+      let ranking: string | null = null;
+      if (mastery) {
+        // 習得のコースは、全部の語を覚え切った回だけ順位に載せる
+        if (progress && progress.cleared) {
+          ranking = fns.student_write_mastery_ranking({ p_student_id: sid, p_course_menu_id: cid }).status;
+        }
+      } else if (win && mode !== 'weakness') {
+        ranking = fns.student_write_ranking({ p_student_id: sid, p_mode_id: mode,
+                                              p_clear_time: a.p_clear_time, p_miss_count: a.p_miss_count });
+      }
+      return { status: 'ok', progress, ranking };
+    },
+
+    // 開いていた時間の記録。始まりだけ番号を返す。体験版では貯めない
+    student_write_app_session: (a) =>
+      (a.p_action === 'start' ? '00000000-0000-4000-8000-000000000000' : 'ok'),
+    // 名前の一覧のうち、名簿に居る人だけを返す（順位表に退塾した人を出さないため）
+    student_read_roster_filter: (a) => {
+      const names: string[] = a.p_names || [];
+      return T('student_directory')
+        .filter((r) => r.school_id === session.school && names.indexOf(r.student_id) >= 0)
+        .map((r) => r.student_id);
+    },
+
+    // テストまでに覚える物の一覧・単語をおぼえる・ノートの本。体験版には中身を入れていないので空
+    // （null を返すと「読めなかった」になる）
+    student_read_must: (a) => {
+      const g = String(fns.student_read_grade(a) || '').match(/^中(\d)$/);
+      const d = new Date();
+      return { staff: false, grades: g ? [Number(g[1])] : [], school: null,
+               year: d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear(),
+               terms: [], items: [], so: [], pg: [] };
+    },
+    student_read_word_units: (a) => ({ grade: fns.student_read_grade(a), staff: false, due: 0, units: [] }),
+    student_read_word_due: () => ({ n: 0, items: [] }),
+    student_read_words: () => ({ items: [] }),
+    get_note_shelf: (a) => ({ known: true, is_staff: false, grade: fns.student_read_grade(a), units: [] }),
+
+    // 先生の画面。ログインしている人の役（塾長か講師か）と、予約の名前
+    staff_session: () => ({ role: 'owner', school_id: session.school }),
+    staff_read_booking_names: (a) =>
+      T('booking_accounts').filter((r) => r.school_id === a.p_school_id)
+        .map((r) => ({ id: r.id, student_name: r.student_name })),
+    // 記録の数（どの紙の QR が何回開かれたか）。体験版では数えていない＝節ごと出さない
+    staff_read_record_counts: () => null,
+    admin_read_exam_student_units_subjects: () => ({ units: [], subjects: [] }),
+
     /* 保護者向けの画面は体験版に入れていないので、空で返す */
     get_household: () => null,
     get_household_students: () => [],

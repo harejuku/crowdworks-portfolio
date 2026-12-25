@@ -9,6 +9,7 @@
    ・/api/booking/calendar-sync … Googleカレンダーへの反映（体験版ではつながない）
    ・/api/mendan/notify    … 面談の予約の通知（体験版では飛ばさない）
    ・/api/kanken-daily・/api/eiken-daily … 生徒ごとの「1日10字／20語」（体験版では作らない）
+   ・/api/admin/range-diagnosis・/api/range-diagnosis … 「今日やること」の材料と、先生の固定
    ------------------------------------------------------------------ */
 import type { DemoStore } from './engine';
 
@@ -129,6 +130,60 @@ export function installFetchShim(store: DemoStore, school: string) {
        答えないと画面がエラーをコンソールに出す（中身はそのまま動く）。 --- */
     if (path.endsWith('/api/kanken-daily') || path.endsWith('/api/eiken-daily')) {
       return json({ created: 0, status: null });
+    }
+
+    /* --- 「今日やること」の材料（2026-12-25 に体験版へ足した。先生の分析画面は、開いた時に自動で読む）。
+       本番は、先生の固定・テスト期間・検定の進みなどを、サーバーの鍵で生徒ごとにまとめて読む。
+       体験版にあるのは先生の固定だけ＝足す・外すは実際に動き、生徒の画面の先頭にも出る。 --- */
+    const sensei = path.endsWith('/api/admin/range-diagnosis');
+    if (sensei || path.endsWith('/api/range-diagnosis')) {
+      let body: any = {};
+      try { body = JSON.parse(init && init.body ? init.body : '{}'); } catch (e) { /* 空で進む */ }
+      const roster = (store.tables['student_directory'] || []).filter((r) => r.school_id === school);
+      const pins = store.tables['today_pins'] || (store.tables['today_pins'] = []);
+      const material = (sid: string) => ({
+        pins: pins.filter((p) => p.student_id === sid && !p.removed_at).sort((x, y) => x.sort - y.sort),
+        open: [], cores: [], period: null, notEnrolled: false, ended: [],
+      });
+
+      if (body.action === 'today' && !sensei) return json(material(String(body.student_id || '')));
+      if (body.action === 'today') {
+        const wanted: string[] = body.student_ids || [];
+        const servers: any = {}, daily: any = {};
+        roster.filter((r) => wanted.indexOf(r.student_id) >= 0).forEach((r) => {
+          const tags: string[] = r.tags || [];
+          servers[r.student_id] = material(r.student_id);
+          daily[r.student_id] = {
+            kanken: null, eiken: null,
+            grade: ['小5', '小6', '中1', '中2', '中3'].filter((g) => tags.indexOf(g) >= 0)[0] || null,
+            isTeacher: tags.indexOf('講師') >= 0,
+          };
+        });
+        return json(body.with_daily === true ? { servers, daily } : { servers });
+      }
+      if (body.action === 'list') return json({ open: [] });
+      if (body.action === 'roster_info') {
+        const info: any = {};
+        roster.forEach((r) => { info[r.student_id] = { notEnrolled: false, junior_high_id: 1 }; });
+        return json({ info });
+      }
+      if (body.action === 'pin_add') {
+        const last = pins.reduce((m, p) => (p.student_id === body.student_id && !p.removed_at ? Math.max(m, p.sort) : m), 0);
+        const id = `pin${pins.length + 1}`;
+        pins.push({ id, school_id: school, student_id: body.student_id, target_kind: body.target_kind,
+                    target_ref: body.target_kind === 'text' ? '' : String(body.target_ref || ''),
+                    label: body.label || '', due_on: body.due_on || null, sort: last + 1,
+                    removed_at: null, created_at: new Date().toISOString() });
+        store.commit();
+        return json({ ok: true, id });
+      }
+      if (body.action === 'pin_remove') {
+        const hit = pins.filter((p) => p.id === body.pin_id && !p.removed_at);
+        hit.forEach((p) => { p.removed_at = new Date().toISOString(); });
+        store.commit();
+        return json({ ok: true, removed: hit.length });
+      }
+      return json({ error: '体験版では使えません。' }, 400);
     }
 
     /* --- Googleカレンダーへの反映 --- */

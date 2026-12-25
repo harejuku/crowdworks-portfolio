@@ -1,0 +1,5 @@
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/64164c02848c68c8.css","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"words","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"quiz","h":96,"c":"$Q2"}]]
+0:{"b":"yqA0pcY5Iz1AMTG8S5_pP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
