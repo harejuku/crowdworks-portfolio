@@ -1,5 +1,5 @@
-:HL["/crowdworks-portfolio/juku/app/_next/static/css/044142bdb2c312fe.css","style"]
+:HL["/crowdworks-portfolio/juku/app/_next/static/css/3cfe6849e7d3917c.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"kanken-diagnostic","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"quiz","h":96,"c":"$Q2"}]]
-0:{"b":"MtUQmAmqVw4FuIpvLjN8I","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"nIrj8LVWXucek1zDuJ0wt","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
