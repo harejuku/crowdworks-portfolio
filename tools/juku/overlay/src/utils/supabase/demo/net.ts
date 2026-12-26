@@ -11,9 +11,12 @@
    ・/api/kanken-daily・/api/eiken-daily … 生徒ごとの「1日10字／20語」（体験版では作らない）
    ・/api/admin/range-diagnosis・/api/range-diagnosis … 「今日やること」の材料と、先生の固定
    ・/api/admin/kanken-override・/api/admin/eiken-override … 名簿で選ぶ検定の級（体験版には検定のコースが無い）
+   ・/api/admin/exam-item-sources … テストの 1 問ずつが、ワークや教科書のどこから出たか（元の紙の写真は体験版に無い）
+   ・/api/admin/exam-paper-images … 問題用紙の写真（架空のテストなので 0 枚。答えないと「読み込めませんでした」が出る）
    ------------------------------------------------------------------ */
 import type { DemoStore } from './engine';
 import { holidaysOf } from './holidays';
+import { juniorHighOf } from './exams';
 
 function json(body: any, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -184,7 +187,7 @@ export function installFetchShim(store: DemoStore, school: string) {
       if (body.action === 'list') return json({ open: [] });
       if (body.action === 'roster_info') {
         const info: any = {};
-        roster.forEach((r) => { info[r.student_id] = { notEnrolled: false, junior_high_id: 1 }; });
+        roster.forEach((r) => { info[r.student_id] = { notEnrolled: false, junior_high_id: juniorHighOf(r.student_id) }; });
         return json({ info });
       }
       if (body.action === 'pin_add') {
@@ -205,6 +208,17 @@ export function installFetchShim(store: DemoStore, school: string) {
       }
       return json({ error: '体験版では使えません。' }, 400);
     }
+
+    /* --- テストの 1 問ずつの出どころ（2026-12-26 に体験版へ足した） --- */
+    if (path.endsWith('/api/admin/exam-item-sources')) {
+      const paperId = Number(new URLSearchParams(String(url).split('?')[1] || '').get('paper_id'));
+      const sources = (store.tables['exam_item_sources'] || []).filter((s) => s.paper_id === paperId)
+        .map((s) => ({ ...s, pages: [], handwritten: [] }));
+      return json({ sources });
+    }
+
+    /* --- テストの問題用紙の写真（体験版には無い） --- */
+    if (path.endsWith('/api/admin/exam-paper-images')) return json({ images: [] });
 
     /* --- Googleカレンダーへの反映 --- */
     if (path.endsWith('/api/booking/calendar-sync')) {

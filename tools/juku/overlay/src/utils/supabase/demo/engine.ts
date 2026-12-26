@@ -32,6 +32,7 @@ const CONFLICT_KEYS: Record<string, string[]> = {
   lesson_prep_checks: ['booking_id'],
   paper_checks: ['school_id', 'student_id', 'course_menu_id'],
   course_group_items: ['group_id', 'course_id'],
+  exam_answer_notes: ['school_id', 'student_id', 'item_id'],
 };
 
 /** 画面からは送らず、表のほうで入る列（本物はデータベースの既定値）。無いと、足した行が一覧に出てこない */
@@ -40,12 +41,17 @@ const DEFAULTS: Record<string, Row> = {
   mendan_days: { closed_times: [], lesson_ok_times: [], note: null },
   mendan_bookings: { status: 'booked', memo: null, cancelled_at: null },
   demo_trial_slots: { closed: false, note: null },
+  exam_ranges: { is_deleted: false, topic_keys: [], source_file: '' },
 };
 
 /** 同じ組み合わせを2回入れられない表のうち、画面が断りの文を出し分けている物 */
 const UNIQUE: Record<string, string[]> = {
   mendan_days: ['school_id', 'date'],
+  exam_ranges: ['junior_high_id', 'school_year', 'grade', 'term', 'subject_val'],
 };
+
+/** id が文字（uuid）でなく、1 から順の数の表。画面が URL の ?range=番号 で開き直すので、数で返す */
+const NUMBER_ID = ['exam_ranges'];
 
 type Filter = { kind: string; col: string; val: any };
 
@@ -204,6 +210,7 @@ class Query implements PromiseLike<any> {
         }
 
         for (const r of incoming) {
+          if (r.id == null && NUMBER_ID.includes(this.table)) r.id = this.rows().reduce((m, x) => Math.max(m, x.id), 0) + 1;
           if (r.id == null && this.table !== 'course_menus') r.id = newId();
           if (r.created_at == null) r.created_at = new Date().toISOString();
 

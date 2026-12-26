@@ -12,6 +12,8 @@ import type { Tables, Row } from './engine';
 import { holidayName, holidaysOf } from './holidays';
 // 世帯（ごきょうだい）は請求と地続きなので、請求側の架空データと同じ場所で持つ
 import { HOUSEHOLDS } from './sheets';
+// 先生の画面「テスト」の中身（架空の中学校・問題・答案・範囲）
+import { examTables } from './exams';
 
 export const SCHOOL = 'demo';
 export const SCHOOL_NAME = 'そら塾';
@@ -272,6 +274,13 @@ export function buildSeed(): Tables {
   addTag('unit_medium', '古典', '古典', 5);
   addTag('unit_major', '英単語', '英単語', 6);
   addTag('unit_medium', 'Stage1', 'Stage1', 6);
+  // テストの分析だけで使う単元。コースも問題も無いので、印を付けて、コース側の絞り込みと単元ツリーに出さない
+  //（印を見て外すのは examOnlyTags.ts。本番が副教科の単元を外している所を、build-juku.mjs が 1 行書き足す）
+  const exams = examTables(SCHOOL);
+  exams.tangen.forEach((u) => {
+    addTag('unit_medium', u.label, u.val, u.sort_order);
+    master_tags[master_tags.length - 1].exam_only = true;
+  });
 
   /* ---------- 生徒ごとの学習履歴 ----------
      4段構成が「①はみんな終わった／②で止まっている子がいる」という形になるよう、
@@ -564,6 +573,7 @@ export function buildSeed(): Tables {
     unit_topics: [],
     unit_materials: [],
     quiz_assets: [],
+    ...exams.tables,
     // ごきょうだいの予約URL・請求URLを1本にまとめるための世帯（請求画面が読む）
     households: HOUSEHOLDS.map((h, i) => ({
       id: `hh${i + 1}`, school_id: SCHOOL, token: h.token,

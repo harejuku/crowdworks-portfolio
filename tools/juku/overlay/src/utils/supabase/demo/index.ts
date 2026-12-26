@@ -20,7 +20,9 @@ const KEY = 'ssdemo:juku';
 function load(): Tables | null {
   try {
     const raw = sessionStorage.getItem(KEY);
-    return raw ? JSON.parse(raw) : null;
+    const saved = raw ? JSON.parse(raw) : null;
+    // 表が増える前の体験版を開いたままのタブには、テストの表が無い。空の画面になるので、作り直す
+    return saved && saved.exam_papers ? saved : null;
   } catch (e) { return null; }
 }
 

@@ -144,6 +144,8 @@ if (existsSync(join(WORK, 'src/app', HP_ROUTE))) {
 }
 
 console.log('③ 偽データベースを上書き…');
+// 架空のテスト（先生の画面「テスト」の中身）の、配点・答え・集計の検算。合わなければ、ここで止まる
+execSync(`node "${join(HERE, 'check-exams.mjs')}"`, { stdio: 'inherit' });
 cpSync(join(HERE, 'overlay'), WORK, { recursive: true });
 /* 本番のコードに同梱されているデータ（src/data）は、塾の中の物がそのまま入る＝overlay に空の表がある物だけを通す（2026-12-25）。
    unitPapers.json は、塾の紙の名前と置き場の一覧だった */
@@ -158,7 +160,7 @@ if (shiranaiData.length) {
 /* ③-0 スマホ幅（375px）の崩れを、体験版にだけ効く CSS で直す（2026-12-05）。
    本番の画面は塾生・先生が毎日使っているので変えず、tools/juku/mobile.css を
    書き出し用の globals.css の末尾に足す。中身は 640px 以下だけに効く（PC 幅は変わらない。
-   例外は「黒い知らせ」の高さだけ＝mobile.css の末尾）。 */
+   例外は、枠や窓から中身がはみ出した時と、「テスト」の題・印刷だけ＝mobile.css の末尾）。 */
 const GLOBALS = join(WORK, 'src/app/globals.css');
 if (!existsSync(GLOBALS)) {
   console.error('× src/app/globals.css がありません（スマホ幅の直しを入れられないので止めます）。');
@@ -199,7 +201,8 @@ const COURSES = join(WORK, 'src/app/admin/_components/CoursesTab.tsx');
 }
 
 /* ③-1c 本番の画面のうち、サーバーか配信先のパスを当てにしている所だけを書き換える（2026-12-25）。
-   1か所ずつ見つかるはずなので、数が合わなければ（＝本番の形が変わっていれば）、ここで止める */
+   1か所ずつ見つかるはずなので、数が合わなければ（＝本番の形が変わっていれば）、ここで止める。
+   前の文を正規表現で書く時は ( ) を使わない（split がその中身も数えてしまい、1 か所でも 2 か所になる） */
 function kakikaeru(file, pairs) {
   let t = readFileSync(join(WORK, file), 'utf8');
   pairs.forEach(([from, to]) => {
@@ -236,6 +239,36 @@ kakikaeru('src/app/admin/taiken/page.tsx', [
 // iPhone の Safari は、CSS の折り方の指定だけだと「（」を 1 段目の終わりに残す
 kakikaeru('src/components/admin/Section.tsx', [
   ['>{title}</h2>', ">{typeof title === 'string' ? title.split(/(?=（)/).map((t, i) => (i ? <span key={i} className=\"kakko\">{t}</span> : t)) : title}</h2>"],
+]);
+
+// 名簿を開け閉めする帯の題にも、同じ印を付ける（題がまとめて 1 つの箱に入るよう、外側をもう 1 つ包む）
+kakikaeru('src/app/admin/_components/StudentRoster.tsx', [
+  ['👥 名簿（生徒登録・別名・タグ・クリア記録）', '<span>👥 名簿<span className="kakko">（生徒登録・別名・タグ・クリア記録）</span></span>'],
+]);
+
+// テスト（定期テストの分析）：取り込みの手順・設計の番号・コマンドの名前は、見学する人には意味が通らない（2026-12-26）
+kakikaeru('src/app/admin/exams/page.tsx', [
+  [/取り込まれた定期テストはまだありません。\s*<code [^>]*>scripts\/import_exam_papers\.mjs<\/code>\s*で取り込むとここに出ます。/, '取り込まれた定期テストはまだありません。'],
+  // スマホ幅の表の手当て（mobile.css の .tesuto）を、この画面だけに効かせる印
+  ['<AdminPage className="font-sans text-gray-800 print:max-w-none', '<AdminPage className="tesuto font-sans text-gray-800 print:max-w-none'],
+]);
+kakikaeru('src/app/admin/exams/_components/RangeView.tsx', [
+  ['確認済の行は、目次を入れた後の自動の解決し直し（--resolve）で上書きされません', '確認済にした範囲は、あとで教科書の目次を入れ直しても変わりません'],
+  ['揃ってから（設計書 §6）</p>', '揃ってから</p>'],
+  ['問題文の全文は持っていません（要旨1行だけ）。中身は 📁 のフォルダの画像を開いて見ます。範囲自身の紙は除いています',
+    'どの紙のどの大問を見るかの一覧です（問題文は1行の要旨）。この範囲のテストそのものは除いています'],
+]);
+kakikaeru('src/app/admin/exams/_components/ScoresSection.tsx', [
+  ['失点の合計が点数と一致しています（設計書 §5 の自動検算）', '失点の合計が点数と一致しています（自動の検算）'],
+]);
+// 架空のテストの単元（seed.ts で印を付けた物）を、コース側の絞り込みと単元ツリーに出さない。
+// 本番が副教科の単元を外している所で、一緒に外す
+kakikaeru('src/utils/examOnlyTags.ts', [
+  ['  if (!UNIT_CATEGORIES.includes(String(t.category))) return false;', '  if ((t as any).exam_only) return true;\n  if (!UNIT_CATEGORIES.includes(String(t.category))) return false;'],
+]);
+// 今日の教室の「前のテスト」：落とした単元から開く教材の画面は、体験版に入れていない＝文字だけにする
+kakikaeru('src/app/admin/_components/ClassroomCells.tsx', [
+  [/<a key=\{m\.val\} href=\{`\/admin\/materials\?unit=[^>]*>\{m\.subject\} \{m\.unit\}（\{m\.n\}問）<\/a>/, '<span key={m.val} className="text-gray-800">{m.subject} {m.unit}（{m.n}問）</span>'],
 ]);
 
 /* ③-2 実名をつぶす。
@@ -325,11 +358,11 @@ tashikameru(join(WORK, 'out'), BASE, HONMONO);
 const TSUKAWANAI = [
   // 名前を入れて入った端末に、裏で鍵を覚えさせる物（体験版は名前だけで入れるので要らない）
   'student_claim_key',
-  // 中身を入れていない画面の、その先の操作（テストの結果・ノートの本・覚える物・単語・検定の診断・テストの分析）
+  // 中身を入れていない画面の、その先の操作（生徒の画面のテストの結果・ノートの本・覚える物・単語・検定の診断・単元の紙）
   'student_read_exam_ranges', 'student_read_exam_results',
   'get_note_page', 'student_write_note_recall', 'student_write_must_mark', 'student_write_must_progress',
   'student_write_word_progress', '/api/kanken-diagnostic', '/api/eiken-diagnostic',
-  '/api/admin/exam-item-sources', '/api/admin/exam-paper-images', '/api/admin/unit-papers',
+  '/api/admin/unit-papers',
   // 保護者が体験授業を予約する画面・運営者の画面（どちらも体験版の入口から行けない）
   'list_trial_slots', 'book_trial',
   'super_admin_bulk_edit_question_tags', 'super_admin_sort_master_tags',

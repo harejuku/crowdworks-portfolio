@@ -2,7 +2,8 @@
 /* ------------------------------------------------------------------
    体験版だけのスマホ幅の直し（tools/juku/build-juku.mjs が globals.css の末尾に足す）。
    本番のコードには入らない。幅 640px 以下だけに効き、PC 幅の見た目は変えない
-   （いちばん下の「黒い知らせ」と「灰色の説明の箱」の高さだけは、どの幅でも効く。1 段の時は前と同じ高さ）。
+   （いちばん下の「黒い知らせ」と「灰色の説明の箱」の高さ・「窓の中身」・「テスト」の題と印刷だけは、どの幅でも効く。
+   黒い知らせ・灰色の箱・窓は、1 段の時・窓に収まる時は前と同じ）。
    ------------------------------------------------------------------ */
 @media (max-width: 640px) {
   /* 管理画面の上の帯：校名・ログアウトを 1 段目、画面の切り替え（コース・予約…）を 2 段目に。
@@ -30,6 +31,12 @@
      入りきらなければボタンを下の段へ送り、検索の欄を行の幅まで伸ばす */
   section > div.flex > div.flex:has(> input.w-56 + button) { flex-wrap: wrap; max-width: 100%; }
   section > div.flex > div.flex > input.w-56:has(+ button) { flex: 1 1 14rem; }
+
+  /* 名簿を開け閉めする帯：高さが 56px で止まっていて、題が「名簿（生徒登録」で切れる。
+     （ ）の説明だけを下の段へ下ろし、帯を字に合わせて伸ばす（印の kakko は build-juku.mjs が付ける） */
+  button.h-14.w-full:has(> span.truncate .kakko) { height: auto; min-height: 56px; flex-wrap: wrap; row-gap: 2px; padding-block: 12px; }
+  button.h-14.w-full > span.truncate:has(.kakko), button.h-14.w-full > span.truncate:has(.kakko) > span { display: contents; }
+  button.h-14.w-full > span.truncate .kakko { order: 1; flex: 1 1 100%; white-space: normal; text-align: left; }
 
   /* 切り替えボタンの箱（仕分け・文字入力・計算 など）：はみ出さずに折り返す */
   div.inline-flex.items-center.gap-1.p-1.bg-gray-100.rounded-xl { flex-wrap: wrap; max-width: 100%; }
@@ -61,6 +68,45 @@
      字は語の途中で折らず、「 / 」や「。」の切れ目で折る */
   div.fixed.bottom-6.z-110 { width: max-content; max-width: calc(100vw - 24px); }
   div.fixed.bottom-6.z-110 > [role] > span { min-width: 0; max-width: none; word-break: keep-all; overflow-wrap: anywhere; }
+
+  /* クリア記録の窓の行：右の「付け替え」「取消」に押されて、コース名が 1〜7 字で「…」になる。
+     名前を行の幅いっぱいに出し、2 つのボタンを下の段の右へ送る */
+  [role="dialog"] .divide-y > div.justify-between:has(> div.min-w-0 + div.shrink-0) { flex-wrap: wrap; row-gap: 4px; }
+  [role="dialog"] .divide-y > div.justify-between > div.min-w-0 { flex: 1 1 100%; }
+  [role="dialog"] .divide-y > div.justify-between > div.min-w-0 + div.shrink-0 { margin-left: auto; }
+
+  /* テスト（定期テストの分析。印の tesuto は build-juku.mjs が付ける）：表の字の長い列が 1〜2 字の幅まで縮み、
+     字が縦書きのように並ぶ。長い字の列に幅を持たせ、表のほうを横に動かして見る */
+  .tesuto th:not(.whitespace-nowrap) { min-width: 11rem; }
+  .tesuto th.w-16 ~ th:nth-child(3) { min-width: 15rem; }
+  .tesuto th.w-16 ~ th:last-child { min-width: 7rem; }
+  .tesuto td:first-child:not(.whitespace-nowrap, [colspan]) { min-width: 7rem; }
+  .tesuto td.px-4.py-1:first-child:not(.whitespace-nowrap, [colspan]) { min-width: 10rem; }
+  .tesuto td.px-2.py-1:nth-child(2):not(.text-right, .text-xs, .truncate) { min-width: 9rem; }
+  .tesuto tr.cursor-pointer > td.font-bold:first-child { min-width: 12.5rem; }
+  .tesuto td.text-xs:not(.whitespace-nowrap, .truncate) { min-width: 6.5rem; }
+  .tesuto .bg-teal-light td:nth-child(6) { min-width: 15rem; }
+  .tesuto td.px-4, .tesuto th { padding-inline: 10px; }
+  .tesuto td > span.pl-4 { display: inline-block; }
+  /* 短い語（19欄・105点・2学期期末・中2）は途中で折らない。行の頭に「ー」や小さい字を置かない */
+  .tesuto { line-break: strict; }
+  .tesuto td.text-right, .tesuto span.ml-auto.flex > span { white-space: nowrap; }
+  .tesuto .tabular-nums, .tesuto h3, .tesuto td span.ml-1 { word-break: keep-all; overflow-wrap: anywhere; }
+  /* 長い説明の文だけは、語の途中でも折る（まとまりで折ると、iPhone では行の終わりに「（」だけが残る） */
+  .tesuto p.tabular-nums, .tesuto span.text-gray-600.tabular-nums, .tesuto td.text-xs.tabular-nums { word-break: normal; }
+  .tesuto p.mb-1 { text-wrap: balance; }
+  .tesuto span.ml-auto.flex.gap-4 { flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; }
+  .tesuto span.ml-auto.flex.gap-4 .w-16 { width: 44px; }
+  /* 「単元を確かめた」：四角がつぶれ、字と説明が左右に分かれて縦に並ぶ。説明を下の段へ下ろす */
+  .tesuto label.flex:has(> input.w-5) { flex-wrap: wrap; }
+  .tesuto label.flex > input.w-5 { flex-shrink: 0; }
+  /* 「2学期期末」の後の「2026年度 ／ 19欄」を、年の途中で折らない */
+  .tesuto h3 > span.ml-1 { display: inline-block; }
+  /* 範囲の但し書きの欄：いちばん狭い 320px で、枠の右へはみ出す */
+  .tesuto input[class*="min-w-[240px]"] { min-width: min(240px, 100%); }
+  /* 範囲の原文と総評：2 段分の高さしか無く、開いた時に続きが見えない */
+  .tesuto textarea[rows="3"] { min-height: 100px; }
+  .tesuto textarea[placeholder^="例："] { min-height: 120px; }
 }
 
 /* 下に出る黒い知らせ：高さが 44px で止まっていて、文が 3 段になると字が枠の上下へはみ出す。
@@ -71,3 +117,30 @@ div.fixed.bottom-6.z-110 > [role] > svg { flex-shrink: 0; }
 /* 灰色の説明の箱（「教室の端末では、…」など）：高さが 32px で止まっていて、文が 3 段になると字が上下へはみ出す。
    字に合わせて箱を伸ばす。1 段の時は 32px のまま（見た目は変わらない） */
 div.inline-flex.h-8.px-3.rounded-xl.bg-gray-100.text-xs { height: auto; min-height: 32px; padding-block: 8px; }
+
+/* 窓（クリア記録の修正 など）の中身：窓より長くなると、角の丸い一覧のほうが縮んで、下の行が隠れたまま動かせなくなる。
+   中身は縮めず、窓の中を動かして見る。窓に収まる長さの時は、見た目は変わらない */
+[role="dialog"] > div.flex-1.overflow-auto.flex-col > * { flex-shrink: 0; }
+
+/* テスト：PC とタブレットの幅で、節の題が右の説明に押されて、最後の 1 字だけ次の段に落ちる。説明のほうを折る。
+   説明の無い題（狭い列の「テストが入っている生徒」）は、縮めないと右の「8名」が枠の外へ出る＝2 段の長さをそろえるだけにする。
+   （ ）の説明と年度は、途中で折らない */
+@media (min-width: 641px) {
+  .tesuto section > div.flex:first-child > h2:not(:has(> .kakko)) { text-wrap: balance; }
+  .tesuto section > div.flex:first-child:has(> span.text-gray-500:not(.inline-flex)) > h2 { flex-shrink: 0; max-width: 100%; }
+  .tesuto h2 > span.kakko, .tesuto h3 > span.ml-1 { display: inline-block; }
+  .tesuto td > span.ml-1 { word-break: keep-all; overflow-wrap: anywhere; }
+}
+
+/* テストの「この生徒を印刷」：長い節を丸ごと次の紙へ送るので、1 枚目が題だけになる。表は、右の列が紙の外へ切れる。
+   節の途中で紙を変えてよいことにし（行の途中では変えない）、列の幅を紙に合わせる */
+@media print {
+  .tesuto section, .tesuto section > div.flex-col { break-inside: auto; overflow: visible; }
+  .tesuto section > div:first-child, .tesuto section > div.flex-col > button { break-after: avoid; }
+  .tesuto thead { position: static; break-after: avoid; }
+  .tesuto tr { break-inside: avoid; }
+  .tesuto td, .tesuto td > div { min-width: 0; }
+  .tesuto td[class*="max-w-48"], .tesuto td[class*="max-w-[160px]"] { min-width: 84px; }
+  .tesuto td[class*="max-w-md"], .tesuto td:has(> div.max-w-md) { min-width: 170px; max-width: none; }
+  .tesuto td[class*="min-w-[220px]"] { min-width: 96px; }
+}

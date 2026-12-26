@@ -9,6 +9,7 @@
    ------------------------------------------------------------------ */
 import type { DemoStore, Row } from './engine';
 import { SCHOOL } from './seed';
+import { makeExams } from './exams';
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -27,6 +28,7 @@ function nextId(list: Row[]): number {
 
 export function makeRpc(store: DemoStore, session: { school: string }) {
   const T = (t: string) => rows(store, t);
+  const exams = makeExams(T, session.school);
   const mine = (t: string, studentId: string) =>
     T(t).filter((r) => r.school_id === session.school && r.student_id === studentId);
 
@@ -534,15 +536,15 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
       return r.points;
     },
 
-    // 定期テストの分析（テスト画面）。体験版にはテストの紙を入れていないので空
-    admin_read_exam_papers: () => [],
-    admin_read_exam_student_rates: () => [],
-    admin_read_exam_student_subjects: () => [],
-    admin_read_exam_student_units: () => [],
-    admin_read_exam_topic_rates: () => [],
-    admin_read_range_analysis: () => [],
-    admin_read_range_candidates: () => [],
-    admin_read_range_history: () => [],
+    // 定期テストの分析（テスト画面）。紙も答案も架空の物で、計算は exams.ts（2026-12-26 に体験版へ足した）
+    admin_read_exam_papers: () => exams.papers(),
+    admin_read_exam_student_rates: (a) => exams.studentRates(a),
+    admin_read_exam_student_subjects: (a) => exams.studentSubjects(a),
+    admin_read_exam_student_units: (a) => exams.studentUnits(a),
+    admin_read_exam_topic_rates: (a) => exams.topicRates(a),
+    admin_read_range_analysis: (a) => exams.rangeAnalysis(a),
+    admin_read_range_candidates: (a) => exams.rangeCandidates(a),
+    admin_read_range_history: (a) => exams.rangeHistory(a),
 
     /* ---------- 2026-12 に本番で増えた関数（2026-12-25 に体験版へ足した） ----------
        結果の保存が 3 つの関数から 1 つ（student_write_play_result）にまとまった。
@@ -622,7 +624,8 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
         .map((r) => ({ id: r.id, student_name: r.student_name })),
     // 記録の数（どの紙の QR が何回開かれたか）。体験版では数えていない＝節ごと出さない
     staff_read_record_counts: () => null,
-    admin_read_exam_student_units_subjects: () => ({ units: [], subjects: [] }),
+    // 生徒別の「単元ごと」と「教科ごと」を 1 回で読む
+    admin_read_exam_student_units_subjects: (a) => ({ units: exams.studentUnits(a), subjects: exams.studentSubjects(a) }),
 
     /* ---------- 名簿の画面：入口の鍵と教室の端末（2026-12-25 に体験版へ足した） ---------- */
     admin_read_student_key: (a) => {
@@ -641,7 +644,7 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
         .filter((r) => (r.student_key ? r.student_key === key : r.id === seat))
         .map((r) => ({ school_id: r.school_id, student_id: r.student_id }));
     },
-    // 教室の端末で名前を入れた時に出る「テストの結果」。体験版にはテストの紙を入れていない
+    // 教室の端末で名前を入れた時に出る「テストの結果」。体験版のテストは先生の画面だけに入れている
     student_read_has_exam_results: () => false,
 
     admin_list_classroom_devices: (a) =>
