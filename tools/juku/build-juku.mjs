@@ -271,6 +271,22 @@ kakikaeru('src/app/admin/_components/ClassroomCells.tsx', [
   [/<a key=\{m\.val\} href=\{`\/admin\/materials\?unit=[^>]*>\{m\.subject\} \{m\.unit\}（\{m\.n\}問）<\/a>/, '<span key={m.val} className="text-gray-800">{m.subject} {m.unit}（{m.n}問）</span>'],
 ]);
 
+/* ③-1d クリアの音（2026-12-26）。元の版は外のサイトの音のファイルを読むが、そのファイルが無くなっていて、
+   コースをクリアしても音が出なかった。本番の直し（下のコミット）と同じく、その場で作る音に替える。
+   元の版にその直しが入っていれば、何もしない（入った版で作るようになったら、この節は消してよい） */
+const OTO = 'src/app/quiz/_lib/clearSound.ts';
+const OTO_NAOSHI = 'a8863c99';
+if (!existsSync(join(WORK, OTO))) {
+  writeFileSync(join(WORK, OTO), git(`show ${OTO_NAOSHI}:${OTO}`) + '\n');
+  kakikaeru('src/app/quiz/page.tsx', [
+    ["import { watchPlayBack } from './_lib/playBack';\n", "import { watchPlayBack } from './_lib/playBack';\nimport { playClearSound, primeClearSound } from './_lib/clearSound';\n"],
+    ["      clear: 'rewards/tada_fanfare.ogg',\n", ''],
+    ['    audioCacheRef.current = cache;\n  }, []);', '    audioCacheRef.current = cache;\n    return primeClearSound();\n  }, []);'],
+    ['    if (muted) return;\n    const a = audioCacheRef.current?.[type];', "    if (muted) return;\n    if (type === 'clear') { playClearSound(); return; }\n    const a = audioCacheRef.current?.[type];"],
+  ]);
+  console.log('   クリアの音を、本番の直しと同じ「その場で作る音」に替えました');
+}
+
 /* ③-2 実名をつぶす。
    本番のコードには、入力例やプレースホルダの形で実在の人名・屋号が入っている
    （「例: ◯◯さん」「生徒: ◯◯ 様」など）。ビルドすると、それがそのまま
