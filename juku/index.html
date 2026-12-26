@@ -27,6 +27,9 @@
     border:1px solid #d5dbe2;background:#f7f9fb;color:#3d4750;line-height:1.3;
   }
   .pick button:hover{background:#eef2f6}
+  /* タブレットと PC は、1 段に入りきらなければ折り返して全部のボタンを見せる（スマホは横に動かして選ぶ） */
+  @media (min-width:641px){.pick{flex-wrap:wrap}}
+  @media (min-width:641px) and (max-width:1340px){.pick button{padding:8px 12px}}
   .pick button[aria-pressed="true"]{background:#12181f;border-color:#12181f;color:#fff}
   .pick .who{
     display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;
@@ -86,6 +89,15 @@ var SCREENS = [
     lead: '<b>授業がはじまる前に、誰がどこで詰まっているかを見る画面です。</b>'
         + '塾全体の弱点タグ、コースごとのクリア状況、単語の習得状況が出ます。'
         + '<span class="tip">（弱点の数字は、そのタグでまちがえた問題の数です。同じ問題を何度まちがえても1つと数えます）</span>'
+  },
+  {
+    key: 'exams', label: '📝 テストの分析',
+    src: 'app/admin/exams/',
+    lead: '<b>学校の定期テストの答案を、1問ずつ貯めて見る画面です。</b>'
+        + '「集計」には、よく出るのに塾生が落としている単元が並びます。'
+        + '「生徒別」で名前を選ぶと、どの単元で何点落としたかが出ます。下の「受けたテスト」の行を押すと、落とした問題を1問ずつ見られます。'
+        + '「範囲」で回の行を押すと、そのテスト範囲のうち、過去のテストで出た所が分かります。'
+        + '<span class="tip">（中学校・テスト・答案はすべて架空です。問題用紙の写真と、答案を読み取る所は、この体験版には入っていません）</span>'
   },
   {
     key: 'booking', label: '📅 予約をさばく',
