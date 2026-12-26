@@ -154,6 +154,18 @@ who.className = 'who';
 who.textContent = '架空の塾「そら塾」／生徒8名';
 pick.appendChild(who);
 
+/* スマホの幅では上の帯が横に動くので、いまの画面のボタンが帯の外に隠れないように、真ん中へ寄せる。
+   折り返して全部のボタンが見える幅では、何も動かない */
+function centerPick(smooth) {
+  var b = pick.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+  var p = pick.getBoundingClientRect();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) smooth = false;
+  pick.scrollTo({
+    left: pick.scrollLeft + (b.left + b.width / 2) - (p.left + p.width / 2),
+    behavior: smooth ? 'smooth' : 'auto'
+  });
+}
+
 function show(key, push) {
   var s = SCREENS.filter(function (x) { return x.key === key; })[0] || SCREENS[0];
   current = s.key;
@@ -164,6 +176,7 @@ function show(key, push) {
   loading.hidden = false;
   app.src = s.src;
   if (push) history.replaceState(null, '', '?screen=' + s.key);
+  centerPick(push);
 }
 
 app.addEventListener('load', function () { loading.hidden = true; });
@@ -213,6 +226,9 @@ if (resetBtn) {
 }
 
 show(new URLSearchParams(location.search).get('screen') || 'quiz', false);
+
+/* スマホを横にすると帯は折り返し、縦に戻すと左端に戻るので、もう一度寄せる */
+window.matchMedia('(min-width:641px)').addEventListener('change', function () { centerPick(false); });
 </script>
 </body>
 </html>
