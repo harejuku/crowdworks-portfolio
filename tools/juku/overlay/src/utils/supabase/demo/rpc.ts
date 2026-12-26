@@ -10,6 +10,8 @@
 import type { DemoStore, Row } from './engine';
 import { SCHOOL } from './seed';
 import { makeExams } from './exams';
+import { makeBattles } from './battle';
+import { makeMastery } from './mastery';
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -29,6 +31,8 @@ function nextId(list: Row[]): number {
 export function makeRpc(store: DemoStore, session: { school: string }) {
   const T = (t: string) => rows(store, t);
   const exams = makeExams(T, session.school);
+  const battles = makeBattles(store, T, session.school);
+  const mastery = makeMastery(store, T, session.school);
   const mine = (t: string, studentId: string) =>
     T(t).filter((r) => r.school_id === session.school && r.student_id === studentId);
 
@@ -473,8 +477,21 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
         .sort((x: any, y: any) => String(y.last_missed_at).localeCompare(String(x.last_missed_at)));
     },
 
-    // 対戦の戦績。体験版では対戦をしていないので空
-    student_read_battle_records: () => ({ status: 'ok', server_now: new Date().toISOString(), records: [] }),
+    // ⚔️ 対戦と、1 人で遊ぶ「👻 記録と対戦」。順位や締め切りの決まりは battle.ts（2026-12-26 に体験版へ足した）
+    student_read_battle_lobby: (a) => battles.lobby(a),
+    student_read_battle_records: (a) => battles.records(a),
+    student_read_battle_ghosts: (a) => battles.ghosts(a),
+    student_read_battle: (a) => battles.read(a),
+    student_write_battle_create: (a) => battles.create(a),
+    student_write_battle_ghost: (a) => battles.ghost(a),
+    student_write_battle_join: (a) => battles.join(a),
+    student_write_battle_ready: (a) => battles.ready(a),
+    student_write_battle_declare: (a) => battles.declare(a),
+    student_write_battle_start: (a) => battles.start(a),
+    student_write_battle_answer: (a) => battles.answer(a),
+    student_write_battle_finish: (a) => battles.finish(a),
+    student_write_battle_tick: (a) => battles.tick(a),
+    student_write_battle_leave: (a) => battles.leave(a),
 
     // 1問ごとの解答の記録（本番は分析用に貯める）。体験版では受け取るだけ
     student_write_answer_events: () => 'ok',
@@ -492,17 +509,14 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
       return 'ok';
     },
 
-    // 習得モードの「何周目か」と、その順位。体験版では周回を記録しない
-    student_write_mastery_ranking: () => ({ status: 'not_complete' }),
-    // 結果画面の「ここまでのミス 累計 n回」＝このコースの全回のミスの合計
-    student_read_mastery_miss_total: (a) =>
-      mine('exam_results', a.p_student_id)
-        .filter((r) => r.subject_mode === 'dyn_' + a.p_course_menu_id)
-        .reduce((n, r) => n + (Number(r.miss_count) || 0), 0),
-    student_read_mastery_rounds: () => [],
-    admin_read_mastery_rounds: () => [],
-    student_reset_mastery: () => ({ status: 'skipped' }),
-    admin_reset_mastery: () => ({ status: 'skipped' }),
+    // 習得モードの「何回目か」・累計ミス・順位・やり直し（リセット）。決まりは mastery.ts
+    student_write_mastery_ranking: (a) => mastery.ranking(a.p_student_id, Number(a.p_course_menu_id)),
+    student_read_mastery_miss_total: (a) => mastery.missTotal(a.p_student_id, Number(a.p_course_menu_id)),
+    student_read_mastery_rounds: (a) => mastery.rounds(a.p_student_id, Number(a.p_course_menu_id)),
+    admin_read_mastery_rounds: (a) => mastery.allRounds(a.p_student_id),
+    student_reset_mastery: (a) => (mine('student_directory', a.p_student_id).length
+      ? mastery.reset(a.p_student_id, Number(a.p_course_menu_id)) : { status: 'not_found' }),
+    admin_reset_mastery: (a) => mastery.reset(a.p_student_id, Number(a.p_course_menu_id)),
 
     // 習得済み一覧（1語ずつ）。体験版の記録から出す
     student_read_word_mastery_detail: (a) =>

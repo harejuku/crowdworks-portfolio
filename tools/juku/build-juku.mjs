@@ -370,7 +370,9 @@ tashikameru(join(WORK, 'out'), BASE, HONMONO);
 /* ④-2 偽データベース（overlay の rpc.ts・net.ts）が知らない関数と窓口が、本番に増えていないか（2026-12-25）。
    本番で「結果の保存」が別の関数に変わった時、体験版は見た目が同じまま、最後まで解いても記録が残らず
    次のコースの鍵も開かなくなっていた。増えたら止めるので、rpc.ts・net.ts に同じ形の答えを足すか、
-   体験版で押せない所の物なら、ここに足す。 */
+   体験版で押せない所の物なら、ここに足す。
+   関数の名前は、.rpc('名前' の形のほかに、本番のデータベースの定義にある名前が JS の中に文字で出てくるかでも
+   見る（2026-12-26）。対戦の 13 個は、名前を変数で渡していて（.rpc(fn, …)）、前の見張りをすり抜けていた。 */
 const TSUKAWANAI = [
   // 名前を入れて入った端末に、裏で鍵を覚えさせる物（体験版は名前だけで入れるので要らない）
   'student_claim_key',
@@ -382,11 +384,15 @@ const TSUKAWANAI = [
   // 保護者が体験授業を予約する画面・運営者の画面（どちらも体験版の入口から行けない）
   'list_trial_slots', 'book_trial',
   'super_admin_bulk_edit_question_tags', 'super_admin_sort_master_tags',
+  // 画面の裏で送る記録（画面のエラー・QR を開いた数）。体験版は送り先が空なので、何も送らない
+  'client_write_error', 'client_write_qr_open',
 ];
 {
   const DEMO = join(HERE, 'overlay/src/utils/supabase/demo');
   const rpc = readFileSync(join(DEMO, 'rpc.ts'), 'utf8'), net = readFileSync(join(DEMO, 'net.ts'), 'utf8');
   const shitteru = new Set([...TSUKAWANAI, ...[...rpc.matchAll(/^    ([a-z_0-9]+): \(/gm)].map((m) => m[1]), ...(net.match(/\/api\/[a-z/-]*[a-z]/g) || [])]);
+  const teigi = execSync(`git -C '${REPO}' show ${REF}:supabase/schema.sql`, { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const honban = new Set([...teigi.matchAll(/CREATE FUNCTION public\.([a-z_0-9]+)\(/g)].map((m) => m[1]));
   const yobu = new Set();
   const miru = (dir) => readdirSync(dir).forEach((f) => {
     const p = join(dir, f);
@@ -394,11 +400,12 @@ const TSUKAWANAI = [
     if (!f.endsWith('.js')) return;
     const t = readFileSync(p, 'utf8');
     for (const m of t.matchAll(/\.rpc\(["'`]([a-z_0-9]+)["'`]|["'`](\/api\/[a-z/-]*[a-z])/g)) yobu.add(m[1] || m[2]);
+    for (const m of t.matchAll(/["'`]([a-z_0-9]+)["'`]/g)) if (honban.has(m[1])) yobu.add(m[1]);
   });
   miru(join(WORK, 'out', '_next'));
   const shiranai = [...yobu].filter((n) => !shitteru.has(n)).sort();
-  if (!yobu.has('student_read_login') || shiranai.length) {
-    console.error(shiranai.length ? `× 偽データベースが知らない関数・窓口があります：${shiranai.join('・')}` : '× 書き出した JS から関数の名前が読めません。');
+  if (!honban.has('student_read_login') || !yobu.has('student_read_login') || shiranai.length) {
+    console.error(shiranai.length ? `× 偽データベースが知らない関数・窓口があります：${shiranai.join('・')}` : '× 本番の定義か、書き出した JS から、関数の名前が読めません。');
     process.exit(1);
   }
   console.log(`   偽データベース：画面が呼ぶ関数と窓口 ${yobu.size} 個を全部知っています`);

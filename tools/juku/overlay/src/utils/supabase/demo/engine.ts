@@ -164,6 +164,8 @@ class Query implements PromiseLike<any> {
 
   eq(col: string, val: any)  { this.filters.push({ kind: 'eq', col, val }); return this; }
   neq(col: string, val: any) { this.filters.push({ kind: 'neq', col, val }); return this; }
+  /** { 列: 値, … } の全部が合う行＝eq を並べたのと同じ（分析の「コース別クリア状況」の「記録リセット」が使う） */
+  match(all: Row) { Object.keys(all).forEach((col) => this.eq(col, all[col])); return this; }
   in(col: string, val: any)  { this.filters.push({ kind: 'in', col, val }); return this; }
   gt(col: string, val: any)  { this.filters.push({ kind: 'gt', col, val }); return this; }
   gte(col: string, val: any) { this.filters.push({ kind: 'gte', col, val }); return this; }

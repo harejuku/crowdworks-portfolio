@@ -103,6 +103,19 @@ function makeStorage() {
   };
 }
 
+/* ---------- 合図（Realtime） ----------
+   対戦の「部屋が変わったので読み直して」を、相手の端末へ送る口。体験版には相手の端末が無いので、
+   受け取った形だけ返す（画面は、合図が無くても 5 秒ごとに読み直す）。 */
+function makeChannel() {
+  const channel = {
+    on() { return channel; },
+    subscribe() { return channel; },
+    async send() { return 'ok'; },
+    async unsubscribe() { return 'ok'; },
+  };
+  return channel;
+}
+
 let client: any = null;
 
 /* 管理画面は「どの塾でログインしたか」をブラウザに覚えさせている（本物はログイン時に書く）。
@@ -136,6 +149,8 @@ export function createDemoClient() {
     rpc: makeRpc(s, { school: SCHOOL }),
     auth: makeAuth(),
     storage: makeStorage(),
+    channel: makeChannel,
+    async removeChannel() { return 'ok'; },
     schema() { return client; },   // Accept-Profile 相当。体験版では表を分けていない
     // 体験版であることを画面の外側（ラッパー）から知るための出口
     __demo: { school: SCHOOL, schoolName: SCHOOL_NAME, me: ME, tables: () => memory },
