@@ -1,3 +1,3 @@
 :HL["/crowdworks-portfolio/juku/app/_next/static/css/3cfe6849e7d3917c.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"xbJG5vtEUjQMTekujwd9R","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"-mzCfC3uVpu7-mEd_5pLW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

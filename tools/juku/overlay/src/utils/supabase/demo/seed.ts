@@ -238,7 +238,8 @@ export function buildSeed(): Tables {
     id: 2, school_id: SCHOOL, title: '英単語 Stage1',
     description: '4択で意味を覚えてから、スペルを自分で組み立てます。速く正解できた語から「習得」になります。',
     icon: '🅰️', progression: 'linear', target_student_ids: [],
-    area: 'curriculum', grade_tags: [], subject_tag: '教科_英語',   // 学年タグが空＝全員に届く
+    // 学年タグも配信先も空だと、誰にも出ない（2026-11-23 からの本番の規則）＝全学年に届ける時は学年を全部書く
+    area: 'curriculum', grade_tags: ['中1', '中2', '中3'], subject_tag: '教科_英語',
     is_active: true, is_deleted: false, sort_order: 2,
     created_at: new Date(Date.UTC(2026, 4, 2)).toISOString(),
   }];
