@@ -192,7 +192,7 @@ if (existsSync(HEADER)) {
 const COURSES = join(WORK, 'src/app/admin/_components/CoursesTab.tsx');
 {
   const lines = readFileSync(COURSES, 'utf8').split('\n');
-  const kept = lines.filter((l) => !/>この単元の紙<\/Button>\s*$/.test(l) && !/<UnitPapers courseId=.*<\/div>}\s*$/.test(l));
+  const kept = lines.filter((l) => !/>この単元の紙<\/Button>\s*$/.test(l) && !/<UnitPapers course=.*<\/div>}\s*$/.test(l));
   if (lines.length - kept.length !== 2) {
     console.error(`× 「この単元の紙」のボタンと中身が見つかりません（${lines.length - kept.length} 行・2 行のはず）。本番の形が変わっていないか見てください。`);
     process.exit(1);
