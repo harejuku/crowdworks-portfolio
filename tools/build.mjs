@@ -122,6 +122,9 @@ const jobs = [
     bootstrap: false,      // 最初の値もサーバー呼び出し（初期データ）で取りに行く作り
     src: 'uriage.form',
     forbid: LIVE_URL,
+    // 幅 320 で日付の欄が枠の右へはみ出すので、入りきらない時は次の行へ送る（縮めるだけだと日付が途中で切れる）
+    replacements: [[/\.row > input\[type=date\] \{[^}]*\}/, '.row:has(> input[type=date]) { flex-wrap:wrap; } .row > input[type=date] { flex:1 1 140px; min-width:0; }']],
+    mustReplace: true,
     title: 'さくら商店 売上入力（体験版）',
     scripts: ['fake-server.js'],
     home: '../taiken/',
