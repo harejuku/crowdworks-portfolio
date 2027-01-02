@@ -682,6 +682,35 @@ export function makeRpc(store: DemoStore, session: { school: string }) {
       return hit.length;
     },
 
+    // ホームページの「無料体験のご予約」「入塾前面談のご予約」。決まりは本番と同じ
+    // （12 時間前まで・閉じた枠と埋まった枠は出さない・同じ名前で同じ枠は 1 回）。入った予約は先生の画面にも出る
+    list_trial_slots: (a) => {
+      const limit = Date.now() + 12 * 3600_000;
+      return T('demo_trial_slots')
+        .map((s) => ({ id: s.id, starts_at: s.starts_at, duration_min: Number(s.duration_min), kind: s.kind, closed: s.closed,
+          remaining: Number(s.capacity) - T('demo_trial_bookings').filter((b) => b.slot_id === s.id && b.status === 'booked').length }))
+        .filter((s) => s.kind === a.p_kind && !s.closed && s.remaining > 0 && Date.parse(s.starts_at) > limit)
+        .sort((x, y) => Date.parse(x.starts_at) - Date.parse(y.starts_at))
+        .map(({ id, starts_at, duration_min, remaining }) => ({ id, starts_at, duration_min, remaining }));
+    },
+    book_trial: (a) => {
+      const name = String(a.p_name ?? '').trim();
+      if (!name || name.length > 40) return { status: 'invalid_name' };
+      if (!['小5', '小6', '中1', '中2', '中3'].includes(a.p_grade)) return { status: 'invalid_grade' };
+      const s = T('demo_trial_slots').filter((x) => x.id === a.p_slot_id)[0];
+      if (!s) return { status: 'not_found' };
+      if (s.closed) return { status: 'closed' };
+      if (Date.parse(s.starts_at) <= Date.now() + 12 * 3600_000) return { status: 'deadline' };
+      const rows = T('demo_trial_bookings');
+      const booked = rows.filter((b) => b.slot_id === s.id && b.status === 'booked');
+      if (booked.some((b) => b.display_name === name)) return { status: 'already' };
+      if (booked.length >= Number(s.capacity)) return { status: 'full' };
+      const id = Math.max(0, ...rows.map((b) => Number(b.id) || 0)) + 1;
+      rows.push({ id, slot_id: s.id, kind: s.kind, display_name: name, grade: a.p_grade, memo: String(a.p_memo ?? '').trim() || null,
+        status: 'booked', created_at: new Date().toISOString(), cancelled_at: null });
+      store.commit();
+      return { status: 'ok', id, kind: s.kind, starts_at: s.starts_at, duration_min: s.duration_min };
+    },
     // 体験・入塾前面談の予約を、先生の画面から取り消す
     cancel_trial_booking: (a) => {
       const b = T('demo_trial_bookings').filter((x) => x.id === a.p_id && x.status === 'booked')[0];

@@ -506,6 +506,8 @@ export function buildSeed(): Tables {
     { id: 2, kind: 'mendan', starts_at: `${near}T19:30:00+09:00`, duration_min: 30, capacity: 1, closed: false },
     { id: 3, kind: 'taiken', starts_at: `${far}T17:00:00+09:00`, duration_min: 60, capacity: 2, closed: false },
     { id: 4, kind: 'mendan', starts_at: `${far}T19:30:00+09:00`, duration_min: 30, capacity: 1, closed: true },
+    // ホームページの「入塾前面談のご予約」を開いた時に、選べる日時が 1 つはあるように
+    { id: 5, kind: 'mendan', starts_at: `${far}T18:30:00+09:00`, duration_min: 30, capacity: 1, closed: false },
   ].map((s) => ({ ...s, note: null, created_at: iso(6) }));
   const demo_trial_bookings: Row[] = [
     { id: 1, slot_id: 1, kind: 'taiken', display_name: '柴田', grade: '中1', memo: '数学の文章題が苦手です。' },

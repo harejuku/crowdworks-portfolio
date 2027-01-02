@@ -231,9 +231,10 @@ kakikaeru('src/app/admin/_components/StudentKeyControls.tsx', [
   ['LINE の欄は Claude が入れ直します。', ''],
   ['（LINE の欄の入れ直しは Claude に一言）', ''],
 ]);
-// 体験・入塾前面談：受付の開け閉めに使うコマンドの名前も、同じ理由で外す
+// 体験・入塾前面談：受付の開け閉めに使うコマンドの名前も、同じ理由で外す。
+// この塾は「受付中」にしてあるので（hp.mjs）、満席の時の説明ごと替える
 kakikaeru('src/app/admin/taiken/page.tsx', [
-  [/（<code>npm run [^<]*<\/code> で開きます）/, ''],
+  [/HP が満席の間はどちらも閉じた画面です（<code>npm run [^<]*<\/code> で開きます）。/, 'どちらの画面も、いま受付中です。'],
 ]);
 // 節の題：（ ）の説明に印を付ける。スマホ幅で題が 2 段になる時に「（」の前で折るため（折り方は mobile.css）。
 // iPhone の Safari は、CSS の折り方の指定だけだと「（」を 1 段目の終わりに残す
@@ -285,6 +286,15 @@ if (!existsSync(join(WORK, OTO))) {
     ['    if (muted) return;\n    const a = audioCacheRef.current?.[type];', "    if (muted) return;\n    if (type === 'clear') { playClearSound(); return; }\n    const a = audioCacheRef.current?.[type];"],
   ]);
   console.log('   クリアの音を、本番の直しと同じ「その場で作る音」に替えました');
+}
+
+/* ③-1e テストの「この生徒を印刷」で、見出し「落とした欄」だけが前の紙の下に残るのを防ぐ（2027-01-02）。
+   見出しがボタンなので、印刷の時だけ block にしないと「次の行と離さない」の指定が効かない。
+   本番の直しと同じ 1 語。元の版に入っていれば、何もしない（入った版で作るようになったら、この節は消してよい） */
+const MISS = 'src/app/admin/exams/_components/MissList.tsx';
+if (!/print:block print:break-after-avoid/.test(readFileSync(join(WORK, MISS), 'utf8'))) {
+  kakikaeru(MISS, [['self-start print:break-after-avoid', 'self-start print:block print:break-after-avoid']]);
+  console.log('   「落とした欄」の見出しに、本番の直しと同じ印刷の指定を足しました');
 }
 
 /* ③-2 実名をつぶす。
@@ -381,8 +391,7 @@ const TSUKAWANAI = [
   'get_note_page', 'student_write_note_recall', 'student_write_must_mark', 'student_write_must_progress',
   'student_write_word_progress', '/api/kanken-diagnostic', '/api/eiken-diagnostic',
   '/api/admin/unit-papers',
-  // 保護者が体験授業を予約する画面・運営者の画面（どちらも体験版の入口から行けない）
-  'list_trial_slots', 'book_trial',
+  // 運営者の画面（体験版の入口から行けない）
   'super_admin_bulk_edit_question_tags', 'super_admin_sort_master_tags',
   // 画面の裏で送る記録（画面のエラー・QR を開いた数）。体験版は送り先が空なので、何も送らない
   'client_write_error', 'client_write_qr_open',

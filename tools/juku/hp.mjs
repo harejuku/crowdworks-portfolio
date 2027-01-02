@@ -7,6 +7,9 @@
    目印が 1 つでも見つからなければ、そこで止まる（本番の形が変わったのに黙って素通りすると、
    絵が欠けたり、本物のご家庭の文がそのまま公開されたりするため）。
    ここに書く語は、置き換えた後の架空の名前だけ（このファイルも公開される）。
+
+   2027-01-02：この架空の塾は、いつも「入塾を受付中」にする（本番の募集状況とは関係なく）。
+   見学する人が「仕事の受付が満席」と読み違えないようにするため。文は下の UKETSUKE。
    ------------------------------------------------------------------ */
 import { readFileSync, readdirSync, existsSync, writeFileSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
@@ -44,6 +47,16 @@ const CHUI = `
               これはホームページ制作の<b>サンプル</b>です。塾名・店名・人物・経歴・利用者の声・所在地・電話番号はすべて架空で、実在の塾ではありません。
               人物と教室の写真はフリー素材サイト「ぱくたそ」（https://www.pakutaso.com）の素材、建物・看板・商品券の絵は自作です。
             </p>`;
+
+/* 募集中の文。本番の「募集中」の欄は空のまま（出さない作り）なので、体験版だけの文をここで入れる */
+const UKETSUKE = {
+  nowLines: "['現在、入塾を受け付けています。', '学習相談と無料体験は、', '公式LINEからお申し込みください。']",
+  todoLines: "['現在、入塾を受け付けています。', '学習相談と無料体験のお申し込みは、公式LINEからどうぞ。']",
+  descriptionTail: "'現在、入塾を受け付けています。学習相談と無料体験のお申し込みは公式LINEから。'",
+  lineLabel: "'LINEで学習相談・無料体験'",
+};
+/** 架空の塾が満席だと読める言い方。書き出した物に 1 つでも残っていたら止める（予約の枠ごとの「満席」は別の話なので当たらない） */
+const MANSEKI = /現在は?満席|満席(?:です|のため|とのこと|中|・空き)|満員御礼|空き枠(?:待ち|が出|のご案内)|受け入れを(?:停止|再開)/;
 
 export function naosu(WORK, BASE) {
   const HP = join(WORK, 'src/app/demo');
@@ -93,7 +106,21 @@ export function naosu(WORK, BASE) {
   dt = kaeru(dt, /open: \{ src: '[^']*'/, "open: { src: ''", 'ホワイトボードの写真');
   // 架空の名前で本物の地図を検索すると、同じ名前の実在の店が出るかもしれない
   dt = kaeru(dt, /export const MAP_URL = .*;/, "export const MAP_URL = 'https://example.com/map';", '地図のリンク');
+  // 質問の題の折り目のうち、満席の質問の行（質問そのものは、下の (4b) で出なくなる）
+  dt = kaeru(dt, /\n  \['満席とのことですが、'[^\n]*/, '', '満席の質問の折り目');
   writeFileSync(DT, dt);
+
+  /* (4b) 募集状況を「受付中」にする。満席の文のまとまりは、使わなくても書き出した JS に残るので、丸ごと外す */
+  const CT = join(HP, 'content.ts');
+  let ct = readFileSync(CT, 'utf8');
+  ct = kaeru(ct, "status: 'full' as EnrollmentStatus", "status: 'open' as EnrollmentStatus", '募集状況');
+  ct = kaeru(ct, /\n  full: \{\n[\s\S]*?\n  \},\n  open: \{\n/, '\n  open: {\n', '満席の文のまとまり');
+  for (const [k, v] of Object.entries(UKETSUKE)) ct = kaeru(ct, new RegExp(`\\n    ${k}: [^\\n]*,\\n`), `\n    ${k}: ${v},\n`, `募集中の文 ${k}`);
+  writeFileSync(CT, ct);
+  // 体験と面談の予約＝「閉じた画面」は出なくなる（予約の部品が出る。答えるのは demo/rpc.ts の list_trial_slots・book_trial）
+  const TR = subete(join(WORK, 'src/utils'), /^trial\.ts$/);
+  if (TR.length !== 1) tomaru(`体験と面談の文（trial.ts）が ${TR.length} 個あります（1 個のはず）。`);
+  writeFileSync(TR[0], kaeru(readFileSync(TR[0], 'utf8'), /fullClosed: '[^']*'/, "fullClosed: ''", '閉じた画面の文'));
   // ほかの画面や見本の文にも出てくる言い回し（質問の題・見出しなど）は、検査の語から外す
   const nokori = subete(join(WORK, 'src'), /\.(tsx?|json|css)$/).map((p) => readFileSync(p, 'utf8')).join('\n');
   const kensa = [...new Set(honmono)].filter((k) => !nokori.includes(k));
@@ -110,6 +137,7 @@ export function naosu(WORK, BASE) {
   let pv = readFileSync(PV, 'utf8');
   pv = kaeru(pv, /名刺から開くページ（[^）]*）だけ、[^。]*。/, '', '個人情報のページの、名刺の話');
   pv = kaeru(pv, '本ページ（/demo）', '本ページ', '個人情報のページの、パス');
+  pv = kaeru(pv, '学習相談・空き枠待ちのご案内', '学習相談・無料体験のご案内', '個人情報のページの、空き枠待ち');
   writeFileSync(PV, pv);
 
   // (6) PC の「場所」の外観の絵。本番の写真に合わせた切り取り位置（右寄せ）のままだと、代わりの絵では壁の看板の頭の字が切れる
@@ -125,6 +153,9 @@ export function tashikameru(OUT, BASE, honmono) {
   for (const p of subete(OUT, /\.(html|js|txt|css|json)$/)) {
     const t = readFileSync(p, 'utf8');
     for (const k of honmono) if (t.includes(k)) ng.push(`${relative(OUT, p)} に、切り取ったはずの文「${k.slice(0, 16)}…」`);
+    const m = t.match(MANSEKI);
+    if (m) ng.push(`${relative(OUT, p)} に、満席だと読める文「${m[0]}…」（この塾は受付中）`);
+    if (p.startsWith(HP) && !m && t.includes('満席')) ng.push(`${relative(OUT, p)} に「満席」の字`);
   }
   // HP のページと CSS が指す絵・書体・リンクが、書き出した中に全部あること
   const aru = (url) => {

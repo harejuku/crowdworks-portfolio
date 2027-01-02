@@ -92,6 +92,12 @@
     return hit;
   }
 
+  /* 本体のページの枠の中で開いている時も出さない。一覧から「トップへ戻る」と進むと、
+     枠の中にもう 1 つ本体が出てしまう（枠は「閉じる」で閉じる）。 */
+  function wakuNoNaka() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+  }
+
   /* ---------- 体験版の帯 ---------- */
   function init(opts) {
     opts = opts || {};
@@ -102,7 +108,7 @@
     bar.className = 'ss-bar';
     bar.innerHTML =
       '<div class="ss-bar-in">' +
-        (fromMeishi() ? '' : '<a class="ss-home" href="' + home + '">◀ 体験版一覧</a>') +
+        (fromMeishi() || wakuNoNaka() ? '' : '<a class="ss-home" href="' + home + '">◀ 体験版一覧</a>') +
         '<span class="ss-note">' + note + '</span>' +
         '<span class="ss-spacer"></span>' +
         (opts.about ? '<button type="button" class="ss-about">しくみ</button>' : '') +
