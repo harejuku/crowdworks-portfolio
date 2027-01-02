@@ -51,13 +51,13 @@ header.chikai .kinkyo{margin:0;padding-top:20px;font-size:15px;font-weight:700}
 
 <header class="chikai">
   <p class="kinkyo">近況のご報告</p>
-  <h1>塾を続けながら、こんなものを作れるようになりました。</h1>
+  <h1><span class="nb">塾を続けながら、</span><wbr><span class="nb">こんなものを</span><wbr><span class="nb">作れるように</span><wbr><span class="nb">なりました。</span></h1>
   <p class="sub">
     塾を回すために自分で作っていた仕組みを、お店や家族のためにも作るようになりました。
   </p>
 </header>
 
-<!-- 本体の冒頭の台（#narabi＝実物の画面の並び）がここに入る（失敗したときは何も出さない）。 -->
+<!-- 本体の冒頭の帯（#narabi＝実物の画面の並び）がここに入る（失敗したときは何も出さない）。 -->
 <div id="narabi-slot"></div>
 
 <!-- 本体の「これまでに作ったもの」がここに入る。
@@ -116,9 +116,15 @@ header.chikai .kinkyo{margin:0;padding-top:20px;font-size:15px;font-weight:700}
         document.head.appendChild(el);
       });
 
-      /* 冒頭の台（実物の画面の並び） */
+      /* 冒頭の帯（実物の画面の並び）。本体では見出しの字の間にあり、読み上げでは飛ばしている。
+         ここでは帯だけを置くので、絵として読み上げる。帯を横へ動かす script は取り込まない＝止まったまま */
       var nara = src.querySelector('#narabi');
       var nslot = document.getElementById('narabi-slot');
+      if (nara) {
+        nara.removeAttribute('aria-hidden');
+        nara.setAttribute('role', 'img');
+        nara.setAttribute('aria-label', 'これまでに作った画面');
+      }
       if (nara && nslot) nslot.parentNode.replaceChild(document.adoptNode(nara), nslot);
 
       /* 2. 実績カード */

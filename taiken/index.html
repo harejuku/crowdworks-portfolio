@@ -13,17 +13,17 @@
    本体（../index.html）と同じ型。直す時は本体の style と一緒に直す。
    2026-12-23 に組み直した。方針＝「色を持つのは実物の画面だけ」。
    ページは紙（かみ）と墨（すみ）、画面を載せる面が台（だい）、
-   押せる所が藍（あい）。朱と緑は計算機の数字だけに使う。
+   押せる所も墨（2027-01-02 に藍から替えた。--ai は名前だけが残っている）。朱と緑は計算機の数字だけに使う。
    見出しは assets/midashi.woff（使う字だけ。字を足したら tools/midashi-font.py）。
    見出しの上の小ラベル・番号・囲みの角丸カード・丸い札は使わない。
    shiriai/ はこの style と #narabi・#works・#policy をそのまま取り込む。
    ------------------------------------------------------------------ */
 @font-face{font-family:"Midashi";src:url("../assets/midashi.woff") format("woff");font-weight:700;font-display:swap}
 :root{
-  --kami:#fcfcfb; --men:#ffffff; --dai:#e9eef2;
+  --kami:#fcfcfb; --men:#ffffff; --dai:#ededea;
   --sumi:#1b2026; --sumi-2:#4a535c; --sumi-3:#66707a;
   --kei:#d9dee2;
-  --ai:#1d4e79; --ai-usu:#eaf1f7;
+  --ai:#1b2026; --ai-usu:#f0f0ee;
   --shu:#b3352b; --midori:#1f6b4d;
 }
 *{box-sizing:border-box}
@@ -59,14 +59,14 @@ header .sub b{color:var(--sumi)}
 .scope{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:14px;color:var(--sumi-2)}
 .lead-act{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
 
-/* 押す所＝主は藍の面、ほかは下線の文字 */
+/* 押す所＝主は墨の面、ほかは下線の文字 */
 .lead-act a,.try a{
   display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:700;
   color:var(--ai);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;
 }
 .lead-act a:hover,.try a:hover{text-decoration-thickness:2px}
 .lead-act a:first-child,.try a:first-child{background:var(--ai);color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px}
-.lead-act a:first-child:hover,.try a:first-child:hover{background:#163c5e}
+.lead-act a:first-child:hover,.try a:first-child:hover{background:#3a424a}
 
 /* ---------- 冒頭の台＝画面の並び（端まで） ---------- */
 .narabi{margin:clamp(32px,5vw,60px) calc(50% - 50vw) 0;background:var(--dai);overflow:hidden}
